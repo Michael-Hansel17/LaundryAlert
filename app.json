@@ -42,7 +42,8 @@
           "photosPermission": "LaundryAlert membuka galeri untuk melampirkan foto cucian."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {

@@ -2,7 +2,7 @@
 
 ## Status saat ini
 
-Prototype memakai **Expo SDK 57 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan React Native StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, Zustand, atau layanan push.
+Prototype memakai **Expo SDK 58 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan React Native StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, Zustand, atau layanan push.
 
 | Kategori | Yang tersedia |
 |---|---|

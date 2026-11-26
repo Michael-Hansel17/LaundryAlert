@@ -4,7 +4,7 @@
 
 Dokumen untuk reviewer: Local Data & Persistence di [docs/local-persistence/README.md](docs/local-persistence/README.md); Integrasi API (REST backend + 9 unit test) di [docs/api-integration/README.md](docs/api-integration/README.md). Jalankan semuanya (backend + web) dengan satu perintah: `npm run dev`.
 
-Prototype tugas kuliah dengan **React Native, Expo SDK 57, TypeScript, dan React Navigation**. Delapan halaman tersedia. Data laundry dan akun disimpan di **backend REST** (`server/`), dengan salinan lokal **AsyncStorage**. Advanced feature: autentikasi server (hash + token), notifikasi lokal, dan kamera untuk foto cucian. Firebase belum dihubungkan.
+Prototype tugas kuliah dengan **React Native, Expo SDK 58, TypeScript, dan React Navigation**. Delapan halaman tersedia. Data laundry dan akun disimpan di **backend REST** (`server/`), dengan salinan lokal **AsyncStorage**. Advanced feature: autentikasi server (hash + token), notifikasi lokal, dan kamera untuk foto cucian. Firebase belum dihubungkan.
 
 ## Tugas Local Data & Persistence — selesai diimplementasikan
 
@@ -26,7 +26,7 @@ Verifikasi 9 Oktober 2026: TypeScript lulus, **33 tes logika/persistence + 32 te
 
 1. **Node.js LTS 22.13 atau lebih baru**, beserta npm. Proyek diverifikasi dengan Node.js 24.21.0.
 2. PowerShell atau terminal VS Code.
-3. Untuk cara termudah, pasang **Expo Go** terbaru di HP Android yang kompatibel dengan SDK 57. Tidak diperlukan Android Studio untuk cara ini.
+3. Untuk cara termudah, pasang **Expo Go** terbaru di HP Android yang kompatibel dengan SDK 58. Tidak diperlukan Android Studio untuk cara ini.
 4. Komputer dan HP terhubung ke jaringan Wi-Fi yang sama.
 
 Jalankan dari PowerShell:
@@ -182,7 +182,7 @@ Struktur dan batas integrasi ada dalam [ARCHITECTURE.md](./ARCHITECTURE.md).
 - [Menjalankan Expo](https://docs.expo.dev/get-started/start-developing/)
 - [Unit testing Expo dengan Jest dan React Native Testing Library](https://docs.expo.dev/develop/unit-testing/)
 
-Versi ditetapkan dari template resmi yang diperiksa pada 2 Oktober 2026: Expo `~57.0.26`, React `19.2.3`, React Native `0.86.3`. Dependensi native dipilih melalui `expo install`; gunakan `npm ci` untuk versi yang direkam dalam lockfile.
+Diperbarui ke SDK 58 pada 26 November 2026: Expo `^58.0.0`, React `19.3.0`, React Native `0.88.1`. Dependensi native dipilih melalui `expo install`; gunakan `npm ci` untuk versi yang direkam dalam lockfile.
 
 ---
 

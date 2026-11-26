@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View, type TextInputInstance } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { DEMO_EMAILS, DEMO_PASSWORD } from '../../../config/constants';
 import type { AuthStackParams } from '../../../navigation/types';
@@ -15,7 +15,7 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
   const { busy, error, submit } = useFormSubmit(signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const login = (address = email, secret = password) => submit(address, secret);
   return <Screen>
     <View style={{ gap: theme.spacing.sm }}>
