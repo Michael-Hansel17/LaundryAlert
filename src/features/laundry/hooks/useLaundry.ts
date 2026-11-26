@@ -1,4 +1,4 @@
-import { useDemo } from '../../../shared/state/DemoProvider';
+import { useDemo } from '../../../app/DemoProvider';
 
 export function useLaundry() {
   const { store, user, notices } = useDemo();

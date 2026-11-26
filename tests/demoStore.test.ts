@@ -86,16 +86,16 @@ test('demo end-to-end mempertahankan data, progres dan pemberitahuan setelah log
 
 test('status tidak dapat melompat, mundur, diulang, atau maju setelah diambil', () => {
   const store = makeStore(); admin(store);
-  assert.throws(() => store.updateStatus('LA-DEMO-001', 'selesai'), /satu tahap/);
-  store.updateStatus('LA-DEMO-001', 'diproses');
-  assert.throws(() => store.updateStatus('LA-DEMO-001', 'diterima'), /satu tahap/);
-  store.updateStatus('LA-DEMO-001', 'selesai');
+  assert.throws(() => store.updateStatus('LA-1001', 'selesai'), /satu tahap/);
+  store.updateStatus('LA-1001', 'diproses');
+  assert.throws(() => store.updateStatus('LA-1001', 'diterima'), /satu tahap/);
+  store.updateStatus('LA-1001', 'selesai');
   const noticeCount = store.getSnapshot().notices.length;
-  assert.throws(() => store.updateStatus('LA-DEMO-001', 'selesai'), /satu tahap/);
+  assert.throws(() => store.updateStatus('LA-1001', 'selesai'), /satu tahap/);
   assert.equal(store.getSnapshot().notices.length, noticeCount);
-  store.updateStatus('LA-DEMO-001', 'diambil');
-  assert.equal(store.getSnapshot().orders.find((o) => o.id === 'LA-DEMO-001')?.pickedUpAt, NOW.toISOString());
-  assert.throws(() => store.updateStatus('LA-DEMO-001', 'diproses'), /satu tahap/);
+  store.updateStatus('LA-1001', 'diambil');
+  assert.equal(store.getSnapshot().orders.find((o) => o.id === 'LA-1001')?.pickedUpAt, NOW.toISOString());
+  assert.throws(() => store.updateStatus('LA-1001', 'diproses'), /satu tahap/);
   store.logout(); resident(store);
   assert.equal(store.quota().usedKg, 3.5);
 });
@@ -104,7 +104,7 @@ test('tindakan admin/penghuni dibatasi sesi dan order hilang ditangani', () => {
   const store = makeStore();
   assert.throws(() => store.submit('1', ''), /akses/);
   resident(store);
-  assert.throws(() => store.updateStatus('LA-DEMO-001', 'diproses'), /akses/);
+  assert.throws(() => store.updateStatus('LA-1001', 'diproses'), /akses/);
   admin(store);
   assert.throws(() => store.submit('1', ''), /akses/);
   assert.throws(() => store.updateStatus('missing', 'diproses'), /tidak ditemukan/);
@@ -142,8 +142,8 @@ test('login salah tidak membuat sesi dan pemberitahuan milik pengguna lain tidak
   assert.throws(() => store.login(DEMO_EMAILS.resident, 'salah'), /tidak sesuai/);
   assert.equal(store.getSnapshot().user, null);
   store.register(validRegistration);
-  store.dismissNotice('notice-LA-DEMO-002');
-  assert.ok(store.getSnapshot().notices.some((n) => n.id === 'notice-LA-DEMO-002'));
+  store.dismissNotice('notice-LA-1002');
+  assert.ok(store.getSnapshot().notices.some((n) => n.id === 'notice-LA-1002'));
 });
 
 test('subscription mengabarkan perubahan dan dapat dihentikan', () => {

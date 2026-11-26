@@ -31,12 +31,11 @@ export function AdminStatusView({ controller, onOpenOrder, onSimulateLoadError, 
   const filtered = state.orders.filter((entry) => state.filter === 'semua' || entry.status === state.filter);
   return <>
     <Text style={ui.title}>{state.orderId ? 'Kelola status laundry' : 'Antrean laundry'}</Text>
-    <Text style={ui.muted}>Data admin berhasil dimuat · {state.orders.length} pengajuan.</Text>
     {state.orderId ? !order ? <EmptyState title="Laundry tidak ditemukan" message="Kembali ke antrean dan pilih laundry yang tersedia." /> : <>
       <OrderDetails order={order} />
       {state.submitStatus === 'success' && <Text accessibilityLiveRegion="polite" style={ui.body}>Status berhasil disimpan. {order.status === 'selesai' ? 'Pemberitahuan tersedia untuk penghuni.' : 'Data penghuni telah diperbarui.'}</Text>}
       {nextStatus(order.status) ? <View style={ui.card}>
-        <Text style={ui.subtitle}>Form pembaruan status</Text>
+        <Text style={ui.subtitle}>Perbarui status</Text>
         <Text style={ui.body}>Pilih status tujuan</Text>
         <Text style={ui.muted}>Tahap berikutnya: {STATUS_LABELS[nextStatus(order.status)!]}. Status hanya boleh maju satu tahap.</Text>
         <View accessibilityRole="radiogroup" style={ui.section}>
@@ -49,7 +48,6 @@ export function AdminStatusView({ controller, onOpenOrder, onSimulateLoadError, 
         {!!state.validationError && <Text accessibilityRole="alert" style={ui.error}>{state.validationError}</Text>}
         {!!state.submitError && <Text accessibilityRole="alert" style={ui.error}>{state.submitError}</Text>}
         <Button title={state.submitStatus === 'error' ? 'Coba kirim lagi' : 'Simpan status'} loading={submitting} loadingTitle="Menyimpan status..." disabled={state.submitStatus === 'success'} onPress={() => { void controller.submit(); }} />
-        {submitting && <Text style={ui.muted}>Form dikunci untuk mencegah penyimpanan ganda.</Text>}
       </View> : <Text style={ui.body}>Laundry sudah diambil. Tidak ada perubahan status berikutnya.</Text>}
     </> : <>
       <Text style={ui.body}>{state.orders.filter((entry) => entry.status !== 'diambil').length} laundry aktif dari seluruh penghuni.</Text>
@@ -64,7 +62,6 @@ export function AdminStatusView({ controller, onOpenOrder, onSimulateLoadError, 
       <CardList>{filtered.map((entry) => <LaundryCard key={entry.id} order={entry} showResident onPress={() => onOpenOrder?.(entry.id)} />)}</CardList>
     </>}
     <Button title="Muat ulang data admin" variant="secondary" disabled={submitting} onPress={() => { void controller.load(); }} />
-    <Text style={ui.muted}>Status tersimpan di server. Penghuni menerima notifikasi lokal; belum ada push notification.</Text>
     {__DEV__ && <View style={ui.card}>
       <Text style={ui.subtitle}>Uji kondisi layanan admin</Text>
       <Text style={ui.muted}>Simulasi satu kegagalan request berikutnya. Panel hanya tersedia pada development.</Text>

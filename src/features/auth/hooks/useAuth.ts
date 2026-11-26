@@ -1,6 +1,6 @@
 import { API_BASE_URL, API_MODE } from '../../../config/api';
 import { logger } from '../../../shared/services/logger';
-import { useDemo } from '../../../shared/state/DemoProvider';
+import { useDemo } from '../../../app/DemoProvider';
 import { AuthApi } from '../data/authApi';
 import { clearSessionToken, saveSessionToken } from '../data/sessionToken';
 import type { RegistrationInput } from '../domain/models';

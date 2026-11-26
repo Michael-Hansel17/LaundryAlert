@@ -49,7 +49,7 @@ export class ApiClient {
         if (signal.aborted) { logger.debug('api', `${method} ${path} dibatalkan`, meta()); throw new Error('Operasi dibatalkan.'); }
         logger.error('api', timedOut ? `${method} ${path} timeout` : `${method} ${path} gagal terhubung`, meta({ baseUrl: this.baseUrl, error }));
         if (timedOut) throw new ApiError('timeout', 'Server tidak merespons tepat waktu. Periksa koneksi lalu coba lagi.');
-        throw new ApiError('network', 'Tidak dapat terhubung ke server. Pastikan backend berjalan (npm run dev) lalu coba lagi.');
+        throw new ApiError('network', 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
       }
       const text = await response.text();
       if (!response.ok) {

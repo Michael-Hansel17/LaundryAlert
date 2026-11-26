@@ -10,7 +10,7 @@ function deferred<T>() {
   const promise = new Promise<T>((yes) => { resolve = yes; });
   return { promise, resolve };
 }
-function fixture(orderId: string | null = 'LA-DEMO-001') {
+function fixture(orderId: string | null = 'LA-1001') {
   const store = new DemoStore(() => new Date('2026-10-02T03:00:00Z'));
   store.login(DEMO_EMAILS.admin, DEMO_PASSWORD);
   const orders = store.visibleOrders();
@@ -18,7 +18,7 @@ function fixture(orderId: string | null = 'LA-DEMO-001') {
   const controller = new AdminStatusController(repository, orderId);
   return { controller, repository, orders };
 }
-async function loaded(orderId: string | null = 'LA-DEMO-001', empty = false) {
+async function loaded(orderId: string | null = 'LA-1001', empty = false) {
   const setup = fixture(orderId);
   setup.repository.load.mockResolvedValue(empty ? [] : setup.orders);
   const onOpenOrder = jest.fn();
@@ -33,13 +33,13 @@ describe('Admin status — component/widget states', () => {
     await render(<AdminStatusView controller={controller} />);
     await act(async () => { void controller.load(); });
     expect(screen.getByLabelText('Sedang memuat antrean admin')).toBeOnTheScreen();
-    expect(screen.queryByText('Form pembaruan status')).toBeNull();
+    expect(screen.queryByText('Perbarui status')).toBeNull();
     controller.dispose();
   });
   test('loaded: detail dan pilihan status tampil', async () => {
     await loaded();
-    expect(screen.getByText(/Data admin berhasil dimuat/)).toBeOnTheScreen();
-    expect(screen.getByText('Form pembaruan status')).toBeOnTheScreen();
+    expect(screen.getByText('Kelola status laundry')).toBeOnTheScreen();
+    expect(screen.getByText('Perbarui status')).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Status tujuan Diproses' })).toBeOnTheScreen();
   });
   test('empty: antrean tanpa order', async () => {
@@ -48,8 +48,8 @@ describe('Admin status — component/widget states', () => {
   });
   test('filter kosong dan membuka order bekerja dari data nyata', async () => {
     const { onOpenOrder, repository, controller, orders } = await loaded(null);
-    await fireEvent.press(screen.getByRole('button', { name: 'Detail laundry LA-DEMO-001, diterima' }));
-    expect(onOpenOrder).toHaveBeenCalledWith('LA-DEMO-001');
+    await fireEvent.press(screen.getByRole('button', { name: 'Detail laundry LA-1001, diterima' }));
+    expect(onOpenOrder).toHaveBeenCalledWith('LA-1001');
     repository.load.mockResolvedValue(orders.filter((order) => order.status !== 'diterima'));
     await act(async () => { await controller.load(); });
     await fireEvent.press(screen.getByRole('button', { name: 'Diterima' }));
@@ -62,7 +62,7 @@ describe('Admin status — component/widget states', () => {
     await act(async () => { await controller.load(); });
     expect(screen.getByText('Data admin gagal dimuat')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Coba lagi' }));
-    expect(await screen.findByText('Form pembaruan status')).toBeOnTheScreen();
+    expect(await screen.findByText('Perbarui status')).toBeOnTheScreen();
     expect(repository.load).toHaveBeenCalledTimes(2);
   });
   test('validasi pilihan kosong tidak mengirim request', async () => {
@@ -92,14 +92,14 @@ describe('Admin status — component/widget states', () => {
     await act(async () => { await controller.submit(); await controller.load(); controller.setTarget('selesai'); });
     expect(repository.update).toHaveBeenCalledTimes(1);
     expect(repository.load).toHaveBeenCalledTimes(1);
-    expect(repository.update).toHaveBeenCalledWith({ orderId: 'LA-DEMO-001', expectedStatus: 'diterima', target: 'diproses' }, expect.any(AbortSignal));
-    await act(async () => { request.resolve({ ...orders.find((o) => o.id === 'LA-DEMO-001')!, status: 'diproses' }); });
+    expect(repository.update).toHaveBeenCalledWith({ orderId: 'LA-1001', expectedStatus: 'diterima', target: 'diproses' }, expect.any(AbortSignal));
+    await act(async () => { request.resolve({ ...orders.find((o) => o.id === 'LA-1001')!, status: 'diproses' }); });
     expect(screen.getByText(/Status berhasil disimpan/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Simpan status' })).toBeDisabled();
   });
   test('gagal submit mempertahankan pilihan dan retry berhasil', async () => {
     const { repository, orders } = await loaded();
-    repository.update.mockRejectedValueOnce(new Error('Status belum tersimpan.')).mockResolvedValueOnce({ ...orders.find((order) => order.id === 'LA-DEMO-001')!, status: 'diproses' });
+    repository.update.mockRejectedValueOnce(new Error('Status belum tersimpan.')).mockResolvedValueOnce({ ...orders.find((order) => order.id === 'LA-1001')!, status: 'diproses' });
     await fireEvent.press(screen.getByRole('radio', { name: 'Status tujuan Diproses' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Simpan status' }));
     expect(await screen.findByText('Status belum tersimpan.')).toBeOnTheScreen();
@@ -111,10 +111,10 @@ describe('Admin status — component/widget states', () => {
   test('order tidak ditemukan tidak menampilkan form', async () => {
     await loaded('missing');
     expect(screen.getByText('Laundry tidak ditemukan')).toBeOnTheScreen();
-    expect(screen.queryByText('Form pembaruan status')).toBeNull();
+    expect(screen.queryByText('Perbarui status')).toBeNull();
   });
   test('status final tidak dapat diubah', async () => {
-    await loaded('LA-DEMO-004');
+    await loaded('LA-1004');
     expect(screen.getByText('Laundry sudah diambil. Tidak ada perubahan status berikutnya.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Simpan status' })).toBeNull();
   });

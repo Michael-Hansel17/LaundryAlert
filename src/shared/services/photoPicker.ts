@@ -1,6 +1,6 @@
 import type * as ImagePicker from 'expo-image-picker';
 import { logger } from './logger';
-import { MAX_PHOTO_CHARS } from '../../features/laundry/data/localLaundryStorage';
+import { MAX_PHOTO_CHARS } from '../../features/laundry/domain/orderValidation';
 
 export type PhotoResult =
   | { status: 'ok'; uri: string }

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Text } from 'react-native';
-import { DemoProvider, useDemo } from '../../src/shared/state/DemoProvider';
+import { DemoProvider, useDemo } from '../../src/app/DemoProvider';
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true, default: { getItem: jest.fn(), setItem: jest.fn() },
 }));

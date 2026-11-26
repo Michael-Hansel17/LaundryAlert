@@ -1,8 +1,8 @@
 # Checklist MVP — LaundryAlert
 
-Lingkup mengikuti "Daftar Fitur Inti" dan "Kriteria Aplikasi Dinyatakan Berhasil" di [README.md](README.md). Cara menjalankan: [HowToRun.md](HowToRun.md).
+Lingkup mengikuti "Daftar Fitur Inti" dan "Kriteria Aplikasi Dinyatakan Berhasil" di [docs/product-brief.md](docs/product-brief.md). Cara menjalankan: [HowToRun.md](HowToRun.md).
 
-**Hasil pengujian otomatis** (`npm run typecheck && npm test`): TypeScript lulus, **78 tes logika/backend PASSED**, **42 tes UI PASSED** (total 120).
+**Hasil pengujian otomatis** (`npm run typecheck && npm test`): TypeScript lulus, **180 tes logika/backend PASSED**, **42 tes UI PASSED** (total 222).
 Legenda: ✅ lulus · 🟡 lulus sebagian / ada batasan · ❌ belum.
 
 ## A. Fitur inti MVP
