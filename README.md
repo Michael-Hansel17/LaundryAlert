@@ -53,7 +53,6 @@ Jumlah dan cakupan tes terkini dicatat di [checklist_mvp.md](checklist_mvp.md). 
 | [CI/CD](docs/P11-CICD.md) | Pipeline |
 | [Risiko keamanan](docs/security-risk/README.md) | Izin perangkat, penyimpanan sensitif, log (selesai) |
 | [Kebutuhan produk](docs/product-brief.md) | Masalah, pengguna, fitur inti |
-| [Penggunaan AI](docs/ai-usage.md) | Prompt dan catatan review |
 | [Riwayat verifikasi](docs/verification-history.md) | Hasil pemeriksaan lama |
 
 ## Acuan dokumentasi resmi
