@@ -19,9 +19,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -39,10 +40,13 @@
         "expo-image-picker",
         {
           "cameraPermission": "LaundryAlert memakai kamera untuk memotret cucian saat pengajuan.",
-          "photosPermission": "LaundryAlert membuka galeri untuk melampirkan foto cucian."
+          "photosPermission": "LaundryAlert membuka galeri untuk melampirkan foto cucian.",
+          "microphonePermission": false
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar",
+      "expo-secure-store"
     ],
     "extra": {
       "eas": {

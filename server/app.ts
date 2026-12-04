@@ -8,7 +8,7 @@ import { normalizeEmail } from '../src/features/auth/domain/validation';
 import type { RegistrationInput, User } from '../src/features/auth/domain/models';
 import { hashPassword, signToken, verifyPassword, verifyToken } from './auth';
 import { noopLogger, type ServerLogger } from './logger';
-import { isPhotoUri, validOrder } from '../src/features/laundry/data/localLaundryStorage';
+import { isPhotoUri, validOrder } from '../src/features/laundry/domain/orderValidation';
 import { LAUNDRY_STATUSES, type LaundryOrder, type LaundryStatus } from '../src/features/laundry/domain/models';
 import { assertWithinQuota, calculateQuota, normalizeNotes, parseWeight, transitionOrder } from '../src/features/laundry/domain/rules';
 
@@ -30,8 +30,8 @@ interface ServerOptions {
 
 interface StoredAccount { user: User; salt: string; hash: string }
 
-// REST backend for the MVP. Identity is the X-User-Id / X-User-Role headers
-// (no real authentication yet; Firebase Auth would replace it).
+// REST backend for the MVP. Identity comes from the signed Bearer token (see auth.ts);
+// X-User-Id / X-User-Role are honoured only with the test-only allowHeaderAuth option.
 //   POST   /api/auth/login|register, GET /api/auth/me   (Bearer token)
 //   GET    /api/orders            resident: own orders, admin: all orders
 //   POST   /api/orders            resident creates an order (quota checked)

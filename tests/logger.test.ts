@@ -18,7 +18,7 @@ test('ring buffer menyimpan hanya entri terbaru', () => {
 
 test('redaksi menyembunyikan sandi, token, Authorization, dan foto base64', () => {
   const out = redact({ email: 'a@b.com', password: 'demo123', nested: { token: 'abc', Authorization: 'Bearer x' }, photoUri: 'data:image/jpeg;base64,AAAA', note: 'data:image/png;base64,BBBB' }) as Record<string, unknown>;
-  assert.equal(out.email, 'a@b.com');
+  assert.equal(out.email, 'a***@b.com');
   assert.equal(out.password, '[redacted]');
   assert.deepEqual(out.nested, { token: '[redacted]', Authorization: '[redacted]' });
   assert.equal(out.photoUri, '[redacted]');

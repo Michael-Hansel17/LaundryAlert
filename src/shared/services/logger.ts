@@ -2,6 +2,8 @@
 // Kept free of react-native imports so plain Node tests (tsx) can load modules that log.
 //   - last MAX_ENTRIES entries in memory, persisted to storage so a crash is readable after restart
 //   - secrets (password, token, Authorization, photo data) are redacted before they are stored
+//   - email addresses are masked (pe***@domain) in data and messages: the log is persisted and can be
+//     shared from the Log screen, so it must not carry who signed in (docs/security-risk, risk 3)
 //   - optional mirror to console (Metro / browser devtools / adb logcat)
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
@@ -19,7 +21,13 @@ const PERSIST_DELAY_MS = 1000;
 const SECRET_KEY = /pass(word)?|token|authorization|secret|photo|base64/i;
 const LEVELS: LogLevel[] = ['debug', 'info', 'warn', 'error'];
 
-const truncate = (value: string) => value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}… (${value.length} karakter)` : value;
+const EMAIL = /([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+
+const cut = (value: string) => value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}… (${value.length} karakter)` : value;
+// Keeps the first two characters of the local part and the domain: enough to tell accounts apart
+// while debugging, not enough to identify the resident.
+export const maskEmails = (value: string) => value.replace(EMAIL, (_all, local: string, domain: string) => `${local.slice(0, 2)}***@${domain}`);
+const truncate = (value: string) => cut(maskEmails(value));
 
 // Copies `value` into plain JSON-safe data with secrets removed. Errors keep name/message/stack.
 export function redact(value: unknown, depth = 0): unknown {
@@ -28,7 +36,7 @@ export function redact(value: unknown, depth = 0): unknown {
   if (typeof value === 'number' || typeof value === 'boolean') return value;
   if (value instanceof Error) {
     const out: Record<string, unknown> = { name: value.name, message: truncate(value.message) };
-    if (value.stack) out.stack = value.stack.length > 2000 ? `${value.stack.slice(0, 2000)}…` : value.stack;
+    if (value.stack) { const stack = maskEmails(value.stack); out.stack = stack.length > 2000 ? `${stack.slice(0, 2000)}…` : stack; }
     for (const [key, item] of Object.entries(value)) out[key] = SECRET_KEY.test(key) ? '[redacted]' : redact(item, depth + 1);
     return out;
   }

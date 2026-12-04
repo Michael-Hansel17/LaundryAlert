@@ -49,9 +49,9 @@ describe('Pengajuan Laundry — component/widget states', () => {
 
   test('data berhasil dimuat: kuota, kartu terbaru dan form tampil', async () => {
     await loaded();
-    expect(screen.getByText(/Data berhasil dimuat/)).toBeOnTheScreen();
+    expect(screen.getByText('Form pengajuan')).toBeOnTheScreen();
     expect(screen.getByText('6,5 kg')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Detail laundry LA-DEMO-001, diterima' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Detail laundry LA-1001, diterima' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Estimasi berat (kg)')).toBeOnTheScreen();
   });
 
@@ -72,7 +72,7 @@ describe('Pengajuan Laundry — component/widget states', () => {
     expect(screen.queryByLabelText('Estimasi berat (kg)')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Coba lagi' }));
     expect(repository.load).toHaveBeenCalledTimes(2);
-    expect(await screen.findByText(/Data berhasil dimuat/)).toBeOnTheScreen();
+    expect(await screen.findByText('Form pengajuan')).toBeOnTheScreen();
   });
 
   test.each(['', 'abc', '0', '-1', '1.234', '7'])('validasi berat %p mencegah submit ke repository', async (input) => {

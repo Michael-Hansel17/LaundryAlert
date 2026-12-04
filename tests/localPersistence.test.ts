@@ -82,17 +82,17 @@ test('empty yang tersimpan tidak diisi seed lagi; IDs tetap unik sesudah reopen'
 
 test('validasi edit/hapus: kuota, pemilik, status dan order hilang', async () => {
   const storage = memoryStorage(); const store = await DemoStore.open(storage, clock); login(store);
-  await assert.rejects(store.editPersisted('LA-DEMO-001', '9', ''), /kuota/);
-  await assert.rejects(store.editPersisted('LA-DEMO-001', '0', ''), /lebih dari nol/);
-  await assert.rejects(store.deletePersisted('LA-DEMO-002'), /Diterima/);
-  await assert.rejects(store.deletePersisted('LA-DEMO-003'), /akun ini/);
+  await assert.rejects(store.editPersisted('LA-1001', '9', ''), /kuota/);
+  await assert.rejects(store.editPersisted('LA-1001', '0', ''), /lebih dari nol/);
+  await assert.rejects(store.deletePersisted('LA-1002'), /Diterima/);
+  await assert.rejects(store.deletePersisted('LA-1003'), /akun ini/);
   await assert.rejects(store.deletePersisted('missing'), /tidak ditemukan/);
   store.logout(); store.login(DEMO_EMAILS.admin, DEMO_PASSWORD);
-  await assert.rejects(store.deletePersisted('LA-DEMO-001'), /akses/);
-  await store.updateStatusPersisted('LA-DEMO-001', 'diterima', 'diproses');
+  await assert.rejects(store.deletePersisted('LA-1001'), /akses/);
+  await store.updateStatusPersisted('LA-1001', 'diterima', 'diproses');
   const reopened = await DemoStore.open(storage, clock); reopened.login(DEMO_EMAILS.admin, DEMO_PASSWORD);
-  assert.equal(reopened.visibleOrders().find((o) => o.id === 'LA-DEMO-001')?.status, 'diproses');
-  await assert.rejects(reopened.updateStatusPersisted('LA-DEMO-001', 'diterima', 'diproses'), /berubah/);
+  assert.equal(reopened.visibleOrders().find((o) => o.id === 'LA-1001')?.status, 'diproses');
+  await assert.rejects(reopened.updateStatusPersisted('LA-1001', 'diterima', 'diproses'), /berubah/);
 });
 
 test('write queue tidak kehilangan dua pengajuan dan memeriksa kuota saat commit', async () => {

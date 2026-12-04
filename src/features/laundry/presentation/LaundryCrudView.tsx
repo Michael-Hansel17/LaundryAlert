@@ -33,14 +33,14 @@ export function LaundryCrudView({ order, onSave, onDelete }: Props) {
     {editing ? <>
       <Input label="Ubah berat (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" editable={!busy} />
       <Input label="Ubah catatan" value={notes} onChangeText={setNotes} multiline editable={!busy} />
-      <Button title="Simpan perubahan" loading={busy} loadingTitle="Menyimpan ke perangkat..." onPress={() => { void run(() => onSave(weight, notes), 'Perubahan tersimpan di perangkat.'); }} />
+      <Button title="Simpan perubahan" loading={busy} loadingTitle="Menyimpan perubahan..." onPress={() => { void run(() => onSave(weight, notes), 'Perubahan tersimpan.'); }} />
       <Button title="Batal edit" variant="ghost" disabled={busy} onPress={() => { setEditing(false); setError(null); }} />
     </> : <Button title="Edit pengajuan" disabled={busy || confirmDelete} variant="secondary" onPress={() => {
       setWeight(String(order.estimatedWeightKg)); setNotes(order.notes); setMessage(null); setError(null); setEditing(true);
     }} />}
     {!editing && (confirmDelete ? <>
-      <Text style={ui.body}>Hapus pengajuan ini? Data akan dihapus dari penyimpanan lokal dan kuota dikembalikan.</Text>
-      <Button title="Ya, hapus pengajuan" loading={busy} loadingTitle="Menghapus dari perangkat..." onPress={() => { void run(onDelete, 'Pengajuan dihapus.'); }} />
+      <Text style={ui.body}>Hapus pengajuan ini? Kuota yang terpakai akan dikembalikan.</Text>
+      <Button title="Ya, hapus pengajuan" loading={busy} loadingTitle="Menghapus pengajuan..." onPress={() => { void run(onDelete, 'Pengajuan dihapus.'); }} />
       <Button title="Batal hapus" variant="ghost" disabled={busy} onPress={() => { setConfirmDelete(false); setError(null); }} />
     </> : <Button title="Hapus pengajuan" disabled={busy} variant="ghost" onPress={() => { setConfirmDelete(true); setMessage(null); setError(null); }} />)}
     {!!error && <Text accessibilityRole="alert" style={ui.error}>{error}</Text>}

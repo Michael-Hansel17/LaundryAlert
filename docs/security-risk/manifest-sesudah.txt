@@ -1,0 +1,11 @@
+# Hasil `npx expo config --type introspect` (AndroidManifest.xml yang akan dibangun)
+
+uses-permission:
+  android.permission.INTERNET
+  android.permission.SYSTEM_ALERT_WINDOW
+  android.permission.VIBRATE
+  android.permission.READ_EXTERNAL_STORAGE
+  android.permission.WRITE_EXTERNAL_STORAGE
+  android.permission.RECORD_AUDIO  (tools:node="remove", dihapus dari APK)
+
+application android:allowBackup="false"

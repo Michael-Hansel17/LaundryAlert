@@ -9,7 +9,7 @@ Satu fitur vertikal: **Pengajuan Laundry**, dari form dan detail React Native sa
 | Entity | [`models.ts`](../../src/features/laundry/domain/models.ts): `LaundryOrder`, berisi ID, pemilik, berat, catatan, status, tanggal, timeline |
 | Model penyimpanan | [`localLaundryStorage.ts`](../../src/features/laundry/data/localLaundryStorage.ts): `LocalLaundryData`, `{ version: 1, orders: LaundryOrder[], sequence: number }` |
 | Baca/tulis lokal | `LocalLaundryStorage.read()` / `write()`, key `@laundryalert/laundry/v1` |
-| Hydration saat aplikasi dibuka | [`DemoProvider.tsx`](../../src/shared/state/DemoProvider.tsx): `DemoStore.open(AsyncStorage)`, loading dan error/retry sebelum navigator dibuka |
+| Hydration saat aplikasi dibuka | [`DemoProvider.tsx`](../../src/app/DemoProvider.tsx): `DemoStore.open(AsyncStorage)`, loading dan error/retry sebelum navigator dibuka |
 | Use case dan antrean commit | [`demoStore.ts`](../../src/features/laundry/data/demoStore.ts): `commit`, `submitPersisted`, `editPersisted`, `deletePersisted`, `updateStatusPersisted` |
 | Create | [`SubmitLaundryView.tsx`](../../src/features/laundry/presentation/SubmitLaundryView.tsx) → `LaundrySubmissionController.submit()` → `DemoLaundryRepository.submit()` → `submitPersisted()` |
 | Read | [`HistoryScreen.tsx`](../../src/features/laundry/presentation/HistoryScreen.tsx) / [`LaundryDetailScreen.tsx`](../../src/features/laundry/presentation/LaundryDetailScreen.tsx) → `useLaundry()` → snapshot yang sudah di-hydrate |
@@ -56,4 +56,4 @@ Hasil aktual: [`browser-demo-results.txt`](browser-demo-results.txt). Script unt
 
 ## Penjelasan singkat kepada reviewer
 
-“Kode Local Data & Persistence ada di `src/features/laundry/data/localLaundryStorage.ts`. Entity yang disimpan adalah `LaundryOrder` di `domain/models.ts`. `DemoProvider` membaca data AsyncStorage sebelum menampilkan aplikasi. Create lewat form pengajuan, Read lewat riwayat/detail, Update dan Delete lewat detail laundry. Use case di `demoStore.ts` menunggu penulisan lokal berhasil sebelum memperbarui UI. Demo menunjukkan data tetap ada setelah refresh dan browser dibuka ulang, serta data yang dihapus tidak muncul kembali.”
+“Kode Local Data & Persistence ada di `src/features/laundry/data/localLaundryStorage.ts` (validasi bentuk data di `domain/orderValidation.ts`). Entity yang disimpan adalah `LaundryOrder` di `domain/models.ts`. `DemoProvider` membaca data AsyncStorage sebelum menampilkan aplikasi. Create lewat form pengajuan, Read lewat riwayat/detail, Update dan Delete lewat detail laundry. Use case di `demoStore.ts` menunggu penulisan lokal berhasil sebelum memperbarui UI. Demo menunjukkan data tetap ada setelah refresh dan browser dibuka ulang, serta data yang dihapus tidak muncul kembali.”

@@ -84,11 +84,11 @@ test('backend: status tidak boleh loncat, basi, atau diubah penghuni', async () 
   try {
     const resident = client(DEMO_EMAILS.resident); const admin = client(DEMO_EMAILS.admin);
     const adminApi = new OrdersGateway(baseUrl, admin.user);
-    await assert.rejects(adminApi.updateStatus('LA-DEMO-001', 'diterima', 'selesai', signal()), /satu tahap/);
-    await assert.rejects(adminApi.updateStatus('LA-DEMO-001', 'diproses', 'selesai', signal()), /Status sudah berubah/);
+    await assert.rejects(adminApi.updateStatus('LA-1001', 'diterima', 'selesai', signal()), /satu tahap/);
+    await assert.rejects(adminApi.updateStatus('LA-1001', 'diproses', 'selesai', signal()), /Status sudah berubah/);
     await assert.rejects(adminApi.updateStatus('LA-TIDAK-ADA', 'diterima', 'diproses', signal()), /tidak ditemukan/);
-    await assert.rejects(new OrdersGateway(baseUrl, resident.user).updateStatus('LA-DEMO-001', 'diterima', 'diproses', signal()), /Hanya admin/);
-    assert.equal((await adminApi.updateStatus('LA-DEMO-001', 'diterima', 'diproses', signal())).status, 'diproses');
+    await assert.rejects(new OrdersGateway(baseUrl, resident.user).updateStatus('LA-1001', 'diterima', 'diproses', signal()), /Hanya admin/);
+    assert.equal((await adminApi.updateStatus('LA-1001', 'diterima', 'diproses', signal())).status, 'diproses');
   } finally { server.close(); }
 });
 
@@ -97,13 +97,13 @@ test('backend: edit dan hapus hanya untuk pemilik saat Diterima; kuota diperiksa
   try {
     const resident = client(DEMO_EMAILS.resident);
     const api = new OrdersGateway(baseUrl, resident.user);
-    assert.equal((await api.edit('LA-DEMO-001', '3', 'ubah', signal())).estimatedWeightKg, 3);
-    await assert.rejects(api.edit('LA-DEMO-001', '99', '', signal()), /melebihi sisa kuota/);
-    await assert.rejects(api.edit('LA-DEMO-001', 'abc', '', signal()), /angka positif/);
-    await assert.rejects(api.edit('LA-DEMO-002', '1', '', signal()), /berstatus Diterima/);
-    await assert.rejects(api.remove('LA-DEMO-003', signal()), /tidak ditemukan untuk akun ini/);
-    await api.remove('LA-DEMO-001', signal());
-    assert.ok(!(await api.list(signal())).some((o) => o.id === 'LA-DEMO-001'));
+    assert.equal((await api.edit('LA-1001', '3', 'ubah', signal())).estimatedWeightKg, 3);
+    await assert.rejects(api.edit('LA-1001', '99', '', signal()), /melebihi sisa kuota/);
+    await assert.rejects(api.edit('LA-1001', 'abc', '', signal()), /angka positif/);
+    await assert.rejects(api.edit('LA-1002', '1', '', signal()), /berstatus Diterima/);
+    await assert.rejects(api.remove('LA-1003', signal()), /tidak ditemukan untuk akun ini/);
+    await api.remove('LA-1001', signal());
+    assert.ok(!(await api.list(signal())).some((o) => o.id === 'LA-1001'));
   } finally { server.close(); }
 });
 
@@ -112,9 +112,9 @@ test('store: replaceOrders membentuk pemberitahuan dan tidak memunculkan lagi ya
   store.login(DEMO_EMAILS.resident, DEMO_PASSWORD);
   const orders = [...store.visibleOrders()];
   await store.replaceOrders(orders);
-  const notice = store.getSnapshot().notices.find((n) => n.orderId === 'LA-DEMO-002')!;
+  const notice = store.getSnapshot().notices.find((n) => n.orderId === 'LA-1002')!;
   assert.ok(notice);
   store.dismissNotice(notice.id);
   await store.replaceOrders(orders);
-  assert.equal(store.getSnapshot().notices.some((n) => n.orderId === 'LA-DEMO-002'), false);
+  assert.equal(store.getSnapshot().notices.some((n) => n.orderId === 'LA-1002'), false);
 });

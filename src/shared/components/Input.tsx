@@ -1,8 +1,8 @@
 import { forwardRef } from 'react';
-import { Text, TextInput, View, StyleSheet, type TextInputProps } from 'react-native';
+import { Text, TextInput, View, StyleSheet, type TextInputInstance, type TextInputProps } from 'react-native';
 import { theme, ui } from '../theme/theme';
 
-export const Input = forwardRef<TextInput, TextInputProps & { label: string; hint?: string }>(function Input({ label, hint, ...props }, ref) {
+export const Input = forwardRef<TextInputInstance, TextInputProps & { label: string; hint?: string }>(function Input({ label, hint, ...props }, ref) {
   return <View style={{ gap: theme.spacing.sm }}>
     <Text maxFontSizeMultiplier={1.6} style={[ui.body, { fontWeight: '600' }]}>{label}</Text>
     <TextInput ref={ref} accessibilityLabel={label} accessibilityHint={hint} maxFontSizeMultiplier={1.6} placeholderTextColor={theme.colors.muted} {...props}
