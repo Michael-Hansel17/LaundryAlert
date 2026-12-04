@@ -3,7 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ErrorBoundary } from './src/shared/components/ErrorBoundary';
 import { setupAppLogging } from './src/shared/services/appLogSetup';
-import { DemoProvider } from './src/shared/state/DemoProvider';
+import { DemoProvider } from './src/app/DemoProvider';
 
 setupAppLogging();
 

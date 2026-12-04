@@ -1,5 +1,5 @@
 import type { LaundryOrder } from '../domain/models';
-import { validOrder } from './localLaundryStorage';
+import { validOrder } from '../domain/orderValidation';
 
 export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'parse' | 'model';
 export class ApiError extends Error {

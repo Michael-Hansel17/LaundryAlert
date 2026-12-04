@@ -5,7 +5,8 @@ import { createApiServer } from '../server/app';
 import { ApiLaundryRepository } from '../src/features/laundry/data/apiLaundryRepository';
 import { DemoStore } from '../src/features/laundry/data/demoStore';
 import { DemoLaundryRepository } from '../src/features/laundry/data/demoLaundryRepository';
-import { MAX_PHOTO_CHARS, type KeyValueStorage } from '../src/features/laundry/data/localLaundryStorage';
+import type { KeyValueStorage } from '../src/features/laundry/data/localLaundryStorage';
+import { MAX_PHOTO_CHARS } from '../src/features/laundry/domain/orderValidation';
 import { createSeed } from '../src/features/laundry/data/seed';
 import { LaundrySubmissionController } from '../src/features/laundry/state/LaundrySubmissionController';
 import { ReadyNotifier } from '../src/features/laundry/state/ReadyNotifier';
@@ -24,7 +25,7 @@ const fakeModule = (permission: { granted: boolean; canAskAgain: boolean }, resu
 }) as unknown as Parameters<typeof createPhotoPicker>[0];
 
 test('kamera: izin diberikan + foto diambil menjadi data URI', async () => {
-  const picker = createPhotoPicker(fakeModule({ granted: true, canAskAgain: true }, { canceled: false, assets: [{ base64: '/9j/4AAQSkZJRg==', mimeType: 'image/jpeg' }] }));
+  const picker = createPhotoPicker(fakeModule({ granted: true, canAskAgain: true }, { canceled: false, assets: [{ uri: 'file:///a.jpg', width: 4000, height: 3000 }] }), async () => '/9j/4AAQSkZJRg==');
   assert.deepEqual(await picker.takePhoto(), { status: 'ok', uri: PHOTO });
 });
 
@@ -34,11 +35,22 @@ test('kamera: izin ditolak tidak membuka kamera dan menyampaikan canAskAgain', a
 });
 
 test('kamera: dibatalkan, foto terlalu besar, dan kegagalan perangkat ditangani', async () => {
-  assert.deepEqual(toPhotoResult({ canceled: true, assets: null }), { status: 'cancelled' });
-  assert.deepEqual(toPhotoResult({ canceled: false, assets: [{ base64: 'A'.repeat(MAX_PHOTO_CHARS) } as never] }), { status: 'too-large' });
-  assert.equal(toPhotoResult({ canceled: false, assets: [{ uri: 'x' } as never] }).status, 'error');
+  const picked = { canceled: false as const, assets: [{ uri: 'file:///a.jpg', width: 4000, height: 3000 } as never] };
+  assert.deepEqual(await toPhotoResult({ canceled: true, assets: null }), { status: 'cancelled' });
+  assert.deepEqual(await toPhotoResult(picked, async () => 'A'.repeat(MAX_PHOTO_CHARS)), { status: 'too-large' });
+  assert.equal((await toPhotoResult({ canceled: false, assets: [] })).status, 'error');
+  assert.equal((await toPhotoResult(picked, async () => undefined)).status, 'error');
+  assert.equal((await toPhotoResult(picked, async () => { throw new Error('out of memory'); })).status, 'error');
   const broken = createPhotoPicker({ requestCameraPermissionsAsync: async () => { throw new Error('no camera'); } } as never);
   assert.equal((await broken.takePhoto()).status, 'error');
+});
+
+test('kamera: foto yang masih terlalu besar diperkecil lagi sampai muat', async () => {
+  const sides: number[] = [];
+  const result = await toPhotoResult({ canceled: false, assets: [{ uri: 'file:///a.jpg', width: 4000, height: 3000 } as never] },
+    async (_asset, { maxSide }) => { sides.push(maxSide); return maxSide > 800 ? 'A'.repeat(MAX_PHOTO_CHARS) : 'QUJD'; });
+  assert.deepEqual(result, { status: 'ok', uri: 'data:image/jpeg;base64,QUJD' });
+  assert.deepEqual(sides, [1024, 800]);
 });
 
 function controllerWith(result: PhotoResult) {

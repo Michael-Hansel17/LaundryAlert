@@ -2,61 +2,40 @@
 
 ## Status saat ini
 
-Prototype memakai **Expo SDK 57 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan React Native StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, Zustand, atau layanan push.
+**Expo SDK 58 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, Zustand, atau layanan push.
 
-| Kategori | Yang tersedia |
-|---|---|
-| Sudah dibuat | Delapan halaman, routing berdasarkan sesi/peran, dua fitur dengan enam kondisi UI masing-masing, controller/notifier, repository asinkron, komponen reusable, tema, filter antrean, detail/timeline, tes logika dan komponen |
-| Local Data & Persistence | CRUD pengajuan, model JSON berversi, AsyncStorage, hydration sebelum navigator, commit disk sebelum publish UI, tes disk dan demo refresh/buka ulang browser; lihat `docs/local-persistence/README.md` |
-| Disimulasikan | Credential akun, registrasi sementara, jeda/error request, pemberitahuan selesai dalam dashboard |
-| Direncanakan | Firebase Authentication, Firestore/onSnapshot, aturan akses backend, timestamp Firestore, Expo/FCM untuk push/background |
+Ada dua mode, dipilih lewat `EXPO_PUBLIC_API_MODE` (`src/config/api.ts`):
 
-## Struktur nyata
+- **http** (default): akun, sesi, dan order dilayani backend REST di `server/` (kata sandi di-hash scrypt, token HMAC, data file JSON). Repository: `AuthApi`, `ApiLaundryRepository`, `ApiAdminRepository`.
+- **demo**: tanpa backend; `DemoStore`, `DemoLaundryRepository`, dan `DemoAdminRepository` dengan jeda dan kegagalan simulasi. Dipakai tes UI dan APK demo.
+
+## Struktur
 
 ```text
 LaundryAlert/
-├── App.tsx                       # Provider + navigator
-├── index.ts                      # registerRootComponent Expo
-├── app.json
-├── package.json / package-lock.json / tsconfig.json
-├── assets/                       # Aset bawaan template Expo
-├── docs/prototype-demo.jpg        # Bukti tampilan browser dari skenario demo
-├── docs/state-management/         # Screenshot enam kondisi fitur pengajuan
-├── docs/admin-state-management/   # Enam kondisi admin dan bukti tambahan
-├── jest.config.js                 # Jest Expo + tes komponen RN
+├── App.tsx, index.ts
+├── .github/workflows/ci.yml
 ├── src/
-│   ├── config/constants.ts        # Kuota, timezone, akun demo
+│   ├── app/                # DemoProvider: merangkai store, sesi, dan data fitur
+│   ├── config/             # konstanta dan mode API
 │   ├── features/
-│   │   ├── auth/
-│   │   │   ├── domain/models.ts
-│   │   │   ├── data/authService.ts
-│   │   │   ├── hooks/useAuth.ts
-│   │   │   └── presentation/     # LoginScreen, RegisterScreen
-│   │   ├── laundry/
-│   │   │   ├── domain/           # models.ts, rules.ts, laundryRepository.ts
-│   │   │   ├── data/             # demoStore.ts, seed.ts, demoLaundryRepository.ts
-│   │   │   ├── state/            # LaundrySubmissionController.ts
-│   │   │   ├── hooks/            # useLaundry.ts, useLaundrySubmission.ts
-│   │   │   └── presentation/     # Dashboard, SubmitLaundryScreen/View, Detail, History
-│   │   └── admin/
-│   │       ├── domain/          # models.ts, adminRepository.ts
-│   │       ├── data/demoAdminRepository.ts
-│   │       ├── state/AdminStatusController.ts
-│   │       ├── hooks/useAdminStatus.ts
-│   │       └── presentation/    # AdminDashboard, AdminDetail, AdminStatusView
-│   ├── shared/
-│   │   ├── components/          # Button, Input, LaundryCard, StatusBadge,
-│   │   │                        # QuotaCard, EmptyState, Screen, OrderDetails
-│   │   ├── theme/theme.ts
-│   │   ├── state/DemoProvider.tsx
-│   │   └── utils/format.ts
-│   └── navigation/              # Root, Auth, Resident, Admin navigator,
-│                                # LogoutButton, types.ts
-└── tests/                        # demoStore.test.ts, laundryRepository.test.ts, adminRepository.test.ts,
-                                 # ui/laundrySubmission.test.tsx, ui/adminStatus.test.tsx
+│   │   ├── auth/           # domain, data, hooks, presentation
+│   │   ├── laundry/        # domain, data, state, hooks, presentation
+│   │   └── admin/          # domain, data, state, hooks, presentation
+│   ├── navigation/
+│   └── shared/             # components, hooks, presentation, services, theme, utils
+├── server/                 # backend REST, auth, logger
+├── scripts/                # menjalankan dev dan demo persistence
+├── tests/                  # *.test.ts (logika/backend), ui/*.test.tsx
+└── docs/
 ```
 
-Admin memiliki DemoAdminRepository asinkron yang memakai DemoStore yang sama dengan penghuni. Controller menyimpan snapshot UI, filter, pilihan form dan status request. Satu `LocalLaundryStorage` menyimpan snapshot order ke AsyncStorage. Tidak ada `firebase.ts` atau folder notifikasi kosong.
+## Aturan ketergantungan
+
+- `domain/` tidak mengimpor `data/` atau `presentation/`.
+- Layar dan navigator tidak mengimpor `data/` secara langsung.
+- `shared/` tidak mengimpor `data/` fitur; perangkaian dilakukan di `src/app/`.
+- `server/` memakai ulang aturan dari `src/` (validasi, kuota, status, bentuk data) agar aturan hanya ditulis sekali. Server juga memakai `registerAccount` dan `createSeed` dari folder `data/`.
 
 ## Routing dan halaman
 
@@ -70,10 +49,13 @@ Admin memiliki DemoAdminRepository asinkron yang memakai DemoStore yang sama den
 | Resident native stack | `LaundryDetail` | Detail, `{ orderId: string }` |
 | Admin native stack | `AdminDashboard` | Antrean/filter |
 | Admin native stack | `AdminDetail` | Detail/tindakan status, `{ orderId: string }` |
+| Ketiga stack | `Diagnostics` | Log diagnostik |
 
 Root merender satu navigator sesuai pengguna/peran. Perubahan sesi melepas navigator sebelumnya, sehingga tombol kembali tidak membuka halaman sesi lama. Detail menerima ID, bukan salinan order; perubahan dibaca ulang dari store. Sesudah pengajuan sukses, konfirmasi tetap terlihat dan form terkunci. Tombol Lihat detail laundry mengganti route form dengan detail; Buat pengajuan lagi melakukan reset secara eksplisit. Logout tersedia pada header halaman utama.
 
 ## Model dan antarmuka layanan
+
+Bagian ini sampai "Alur data" menjelaskan model bersama dan mode demo.
 
 - `User`: `id`, `name`, `email`, `roomNumber`, `role`, `monthlyQuotaKg`, `createdAt`.
 - `RegistrationInput`: nama, email, kamar, kata sandi, dan konfirmasi. Registrasi selalu menghasilkan penghuni.
@@ -112,7 +94,7 @@ Setiap load membatalkan request sebelumnya dan memeriksa versi respons. Unmount 
 
 Panel development mengatur satu kegagalan repository, kemudian menjalankan use case biasa. Error/retry benar-benar melewati Promise reject dan request berikutnya. Jeda dan error disimulasikan; tidak tersedia koneksi Firebase pada implementasi ini.
 
-### Alur data prototype
+### Alur data mode demo
 
 ```mermaid
 sequenceDiagram
@@ -146,15 +128,13 @@ sequenceDiagram
     Store-->>UI: Order terkini + pemberitahuan selesai
 ```
 
-Perangkat berbeda tidak tersinkron. Pemberitahuan bukan push dan tidak berjalan saat aplikasi ditutup. Restart/reload penuh memuat order lokal terakhir dari AsyncStorage; seed hanya dibuat saat key belum ada. Akun registrasi dan sesi masih sementara. Pergantian bulan diperiksa ketika hook/operasi menghitung kuota kembali, tanpa timer latar belakang.
+Perangkat berbeda tidak tersinkron. Pemberitahuan bukan push dan tidak berjalan saat aplikasi ditutup. Restart/reload penuh memuat order lokal terakhir dari AsyncStorage; seed hanya dibuat saat key belum ada. Pada mode demo, akun registrasi dan sesi hanya sementara. Pergantian bulan diperiksa ketika hook/operasi menghitung kuota kembali, tanpa timer latar belakang.
 
 ## Komponen dan verifikasi
 
 Theme mengatur warna, typography, spacing dan radius. Button, Input, LaundryCard, StatusBadge, QuotaCard dan EmptyState dipakai pada halaman relevan; Screen menangani scrolling, safe area serta keyboard. OrderDetails berbagi ringkasan/timeline antara admin dan penghuni. Tampilan memakai bahasa Indonesia, tema terang, dan tombol minimal 44–48 px.
 
-Pemeriksaan: TypeScript, 27 tes domain/store/repository dengan Node test runner + tsx, 26 tes komponen dengan Jest Expo + React Native Testing Library, `expo install --check`, Expo Doctor, dan ekspor Android/iOS/web. Tes komponen merupakan padanan widget test pada React Native: render view nyata, ubah input, tekan tombol, dan periksa spinner/pesan/disabled serta jumlah request. Promise terkontrol menjaga pemeriksaan state pending tetap deterministik. Tes meliputi keenam kondisi wajib, retry, enam kasus validasi, guard double tap, sukses/reset/detail, dan gagal submit dengan input tetap tersedia. Tes repository nyata meliputi subscription kuota, pembatalan, sesi berubah, dan kuota yang berubah selama request.
-
-Seluruh 53 tes lulus. Bukti enam kondisi setiap fitur ada di `docs/state-management/` dan `docs/admin-state-management/`, beserta panduan reproduksi pada README. Pengujian browser memeriksa pemulihan retry, kuota setelah submit, akun baru tanpa order, perubahan status admin, hasil filter kosong, dan pemberitahuan penghuni. TypeScript dan tes telah diperiksa kembali untuk fitur admin; Expo Doctor dan ekspor native di atas berasal dari pemeriksaan sebelumnya. HP/emulator belum diuji; ekspor bundle bukan pengganti uji perangkat.
+Tes logika/backend memakai Node test runner + tsx; tes komponen memakai Jest Expo + React Native Testing Library. Jumlah dan hasil terkini ada di [checklist_mvp.md](checklist_mvp.md). HP/emulator belum diuji.
 
 ## Pemisahan tanggung jawab: Form / validation / repository
 
@@ -178,7 +158,7 @@ AdminStatusView membaca snapshot controller melalui useSyncExternalStore. Contro
 
 Load memakai AbortController dan version agar respons request lama tidak mengganti state terbaru. Submit dibatalkan saat halaman dilepas. Repository mengecek sesi admin, melakukan jeda simulasi, mengecek sesi dan expectedStatus kembali, lalu memanggil aturan domain melalui DemoStore.updateStatus. Status yang berubah selama request ditolak, sehingga request lama tidak menambah timeline atau pemberitahuan kedua. Queue yang masih terpasang ikut berubah melalui subscription.
 
-Penggantian dengan Firebase harus memindahkan pemeriksaan status/role serta commit ke transaksi dan aturan akses backend. Jeda dan failNextLoad/failNextUpdate hanya untuk demonstrasi. Detail tes, bukti enam kondisi, langkah demo dan catatan AI/review pribadi terdapat pada bagian fitur kedua di README.
+Penggantian dengan Firebase harus memindahkan pemeriksaan status/role serta commit ke transaksi dan aturan akses backend. Jeda dan failNextLoad/failNextUpdate hanya untuk demonstrasi. Detail tes, bukti enam kondisi, langkah demo dan catatan AI/review pribadi terdapat di [docs/admin-state-management/README.md](docs/admin-state-management/README.md).
 
 ## Tahap integrasi Firebase
 
@@ -186,209 +166,4 @@ Ganti credential `authService`/operasi sesi dengan Firebase Authentication; impl
 
 Role admin ditetapkan oleh pengelola/backend, bukan pilihan saat registrasi. Firestore Security Rules membatasi data penghuni menurut UID dan perubahan status menurut role; validasi pada UI tidak cukup. Notifikasi produksi memerlukan token perangkat, layanan pengirim tepercaya, konfigurasi Expo/FCM, dan deduplikasi event selesai.
 
-Rancangan Firebase awal di bawah dipertahankan sebagai referensi masa depan. Struktur folder, daftar komponen dan roadmap pada bagian tersebut **bukan implementasi prototype saat ini**. Resident List, tema gelap, berat aktual, dan React Query belum dibuat.
-
----
-
-# Rancangan Backend Awal — Referensi Integrasi Firebase
-
-This document outlines the system architecture, technology stack, directory structure, data models, and component interactions for **LaundryAlert** — a mobile application built for boarding house (kos) residents and laundry administrators.
-
----
-
-## 🎯 Architectural Overview
-
-The planned production LaundryAlert architecture uses **React Native with Expo (TypeScript)** on the frontend and **Google Firebase** for backend services (Authentication, Database, Cloud Messaging). The current prototype uses the in-memory implementation documented above.
-
-```mermaid
-graph TD
-    subgraph Client ["Mobile Client (React Native + Expo)"]
-        UserApp["Resident Interface"]
-        AdminApp["Admin/Staff Interface"]
-        SharedUI["Shared Component & Theme System"]
-    end
-
-    subgraph FeatureModules ["Feature Modules (Clean Architecture)"]
-        AuthMod["Auth Feature"]
-        LaundryMod["Laundry Tracking & Quota"]
-        AdminMod["Admin Queue Management"]
-    end
-
-    subgraph FirebaseBackend ["Firebase Cloud Infrastructure"]
-        FBAuth["Firebase Authentication"]
-        Firestore["Cloud Firestore (Real-time NoSQL)"]
-        FCM["Firebase Cloud Messaging (FCM)"]
-    end
-
-    UserApp --> AuthMod
-    UserApp --> LaundryMod
-    AdminApp --> AdminMod
-    
-    AuthMod --> FBAuth
-    LaundryMod --> Firestore
-    AdminMod --> Firestore
-    Firestore -. Real-time Trigger .-> FCM
-    FCM -. Push Notification .-> UserApp
-```
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology | Rationale |
-|---|---|---|
-| **Mobile Framework** | React Native + Expo (TypeScript) | Cross-platform (iOS/Android), fast iteration, type safety, simplified push notifications via Expo |
-| **Authentication** | Firebase Auth | Built-in email/password authentication and role token management |
-| **Database** | Cloud Firestore | Real-time listeners (`onSnapshot`) for instant status updates without polling |
-| **Push Notifications** | Expo Notifications + FCM | Timely alerts sent directly to residents when laundry status changes to "Selesai" |
-| **State Management** | React Context / Zustand + React Query | Modular state management with cached server state sync |
-| **Styling** | React Native StyleSheet / Restyle | Dynamic light/dark theme support with clean separation of presentation styles |
-
----
-
-## 🧱 Architecture Pattern: Feature-First Clean Architecture
-
-The codebase follows a **Feature-First Clean Architecture** structure. Code is modularized by business feature rather than technical layer. Within each feature folder, clear boundaries are maintained across `presentation`, `domain`, and `data`.
-
-```
-LaundryAlert/
-├── assets/                  # App icons, splash screens, fonts
-├── src/
-│   ├── config/              # App & Firebase configuration
-│   │   ├── firebase.ts      # Firebase app initialization
-│   │   └── constants.ts     # App constants (Default quota: 10kg, etc.)
-│   ├── features/
-│   │   ├── auth/            # Authentication Feature
-│   │   │   ├── data/        # Auth repository & Firebase Auth calls
-│   │   │   ├── domain/      # User model, UserRole types
-│   │   │   ├── hooks/       # useAuth, useSession hooks
-│   │   │   └── presentation/# Login & Register screens, components
-│   │   ├── laundry/         # Resident Laundry & Quota Feature
-│   │   │   ├── data/        # Laundry Firestore queries & quota calculations
-│   │   │   ├── domain/      # LaundryOrder, LaundryStatus, QuotaInfo models
-│   │   │   ├── hooks/       # useLaundryOrders, useQuotaTracker hooks
-│   │   │   └── presentation/# Submit order, Order history, Quota Card
-│   │   └── admin/           # Admin/Staff Queue & Status Management
-│   │       ├── data/        # Status updater & queue queries
-│   │       ├── domain/      # AdminQueueFilter models
-│   │       ├── hooks/       # useAdminQueue, useUpdateLaundryStatus
-│   │       └── presentation/# Admin Dashboard, Status update modal
-│   ├── shared/              # Cross-cutting concerns & shared UI
-│   │   ├── components/      # Button, Card, Badge, Input, Modal, Loader
-│   │   ├── theme/           # Color palette, Typography, Spacing
-│   │   ├── utils/           # Date formatters, Validators, Error handlers
-│   │   └── notifications/   # Push notification helpers & permissions
-│   └── navigation/          # React Navigation setup
-│       ├── RootNavigator.tsx
-│       ├── AuthNavigator.tsx
-│       ├── ResidentTabNavigator.tsx
-│       └── AdminTabNavigator.tsx
-├── architecture.md          # System Architecture Documentation
-├── README.md                # Project Overview & Requirements
-└── package.json
-```
-
----
-
-## 📊 Data Schema Design (Cloud Firestore)
-
-### 1. `users` Collection
-Stores user profiles and quota allocation settings.
-
-```typescript
-interface UserDocument {
-  uid: string;                 // Firebase Auth UID
-  name: string;                // Full name
-  email: string;               // Email address
-  roomNumber: string;          // Room/Kos number (e.g. "B-102")
-  role: 'resident' | 'admin';  // User role
-  monthlyQuotaKg: number;      // Monthly allotment (default: 10)
-  pushToken?: string;          // Expo Push Token for FCM
-  createdAt: FirebaseFirestore.Timestamp;
-}
-```
-
-### 2. `laundry_requests` Collection
-Stores individual laundry drop-offs and their life-cycle status.
-
-```typescript
-type LaundryStatus = 'diterima' | 'diproses' | 'selesai' | 'diambil';
-
-interface LaundryRequestDocument {
-  id: string;                  // Request UUID
-  userId: string;              // Reference to User UID
-  userName: string;            // Cached resident name for quick display
-  roomNumber: string;          // Cached room number
-  estimatedWeightKg: number;   // Weight entered by resident (in kg)
-  actualWeightKg?: number;     // Verified weight entered by staff
-  status: LaundryStatus;       // Current processing status
-  notes?: string;              // Optional notes (e.g., "Special care for jacket")
-  submittedAt: FirebaseFirestore.Timestamp;
-  updatedAt: FirebaseFirestore.Timestamp;
-  completedAt?: FirebaseFirestore.Timestamp;
-  pickedUpAt?: FirebaseFirestore.Timestamp;
-}
-```
-
----
-
-## 🔄 Core Flow & Data Processing
-
-### A. Laundry Submission & Quota Calculation Flow
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Resident
-    participant App as Mobile App (Resident)
-    participant FS as Cloud Firestore
-    
-    Resident->>App: Submits laundry request (Weight: 2.5 kg)
-    App->>FS: Query current month's completed/pending requests
-    FS-->>App: Total used this month (e.g., 6.0 kg)
-    App->>App: Check quota (6.0 + 2.5 = 8.5 kg <= 10 kg Limit)
-    App->>FS: Create doc in `laundry_requests` (status: "diterima")
-    FS-->>App: Confirmation & Real-time subscription active
-    App-->>Resident: Show order submitted & updated quota preview
-```
-
-### B. Status Update & Notification Trigger Flow
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Admin
-    participant Dashboard as Admin Dashboard
-    participant FS as Cloud Firestore
-    participant Notif as Expo / FCM Service
-    actor Resident
-
-    Admin->>Dashboard: Selects request & changes status to "Selesai"
-    Dashboard->>FS: Update status = "Selesai", completedAt = now()
-    FS-->>Dashboard: Status updated UI
-    FS->>Notif: Realtime trigger / Firestore function payload
-    Notif->>Resident: Push Alert: "Cucian Anda di kamar B-102 sudah selesai & siap diambil!"
-```
-
----
-
-## 🔐 Security & Access Control
-
-1. **Role-Based Navigation**:
-   - Residents only access Resident Screens (New Request, Quota Tracker, Order History).
-   - Admins only access Admin Screens (Order Queue, Status Changer, Resident List).
-
-2. **Firestore Security Rules**:
-   - **Residents**: Read and write only their own requests (`request.auth.uid == resource.data.userId`).
-   - **Admins**: Read and write access to all requests across all residents.
-
----
-
-## 🚀 Development & Implementation Roadmap
-
-| Milestone | Deliverables |
-|---|---|
-| **Phase 1: Foundation** | Project setup (React Native Expo + TypeScript), Firebase Auth integration, Shared UI Theme |
-| **Phase 2: Resident Core** | Request Submission form, Real-time status tracker screen, Monthly quota calculation engine |
-| **Phase 3: Admin Core** | Admin queue view, Filter by status, One-tap status update modal |
-| **Phase 4: Notifications & Polish** | Expo push notifications integration on status change, Order history, Final end-to-end testing |
-
----
+Rancangan Firebase awal di [docs/firebase-design.md](docs/firebase-design.md) dipertahankan sebagai referensi masa depan. Struktur folder, daftar komponen dan roadmap pada bagian tersebut **bukan implementasi prototype saat ini**. Resident List, tema gelap, berat aktual, dan React Query belum dibuat.

@@ -81,7 +81,7 @@ test('peran diambil dari akun di server, bukan dari klien: penghuni tidak bisa m
     const spoof = new OrdersGateway(baseUrl, { ...resident.user, role: 'admin' }, { token: resident.token });
     const orders = await spoof.list(signal());
     assert.ok(orders.every((o) => o.userId === resident.user.id));
-    await assert.rejects(spoof.updateStatus('LA-DEMO-001', 'diterima', 'diproses', signal()), /Hanya admin/);
+    await assert.rejects(spoof.updateStatus('LA-1001', 'diterima', 'diproses', signal()), /Hanya admin/);
     const admin = await auth.login(DEMO_EMAILS.admin, DEMO_PASSWORD);
     const all = await new OrdersGateway(baseUrl, admin.user, { token: admin.token }).list(signal());
     assert.ok(all.length > orders.length);

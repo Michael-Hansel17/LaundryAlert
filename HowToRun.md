@@ -25,6 +25,13 @@ Android emulator perlu `EXPO_PUBLIC_API_URL=http://10.0.2.2:3001`. HP fisik mema
 
 Data server disimpan di `server/data/` (diabaikan git). Hapus folder itu untuk mengembalikan data ke kondisi awal.
 
+### HP dengan Expo Go, emulator, dan kendala umum
+
+- **Expo Go:** pasang versi yang kompatibel dengan SDK 58, hubungkan HP dan komputer ke Wi-Fi yang sama, jalankan `npm start`, lalu scan QR. Untuk mode backend jalankan juga `npm run api` dengan `EXPO_PUBLIC_API_URL` berisi IP LAN komputer.
+- **QR tidak terhubung:** periksa jaringan dan izin Windows Firewall untuk Node.js (jaringan privat), atau pakai `npx expo start --tunnel`. Jika SDK dianggap tidak cocok, perbarui [Expo Go](https://expo.dev/go).
+- **Emulator Android:** pasang Android Studio dan SDK, buat perangkat virtual, atur `ANDROID_HOME` dan PATH platform-tools, jalankan emulator, lalu `npm run android`. Simulator iOS membutuhkan macOS.
+- **PowerShell menolak `npm.ps1`:** gunakan `npm.cmd` tanpa mengubah execution policy.
+
 ## 3. Akun demo
 
 | Peran | Email | Kata sandi |
@@ -32,7 +39,7 @@ Data server disimpan di `server/data/` (diabaikan git). Hapus folder itu untuk m
 | Penghuni | `penghuni@laundryalert.test` | `demo123` |
 | Admin | `admin@laundryalert.test` | `demo123` |
 
-Tombol "Masuk demo penghuni/admin" di layar masuk mengisi akun ini dan tetap masuk lewat server. Akun baru bisa dibuat lewat "Belum punya akun? Daftar".
+Tombol "Masuk demo penghuni/admin" di layar masuk mengisi akun ini dan tetap masuk lewat server. Akun baru bisa dibuat lewat "Belum punya akun? Daftar". Tombol demo ini hanya tampil saat development; dengan `npx expo start --no-dev` atau di APK, ketik email dan sandinya.
 
 ## 4. Alur demo end-to-end (±5 menit)
 
@@ -66,7 +73,7 @@ Hanya tes logika: `npm run test:logic`. Hanya UI: `npm run test:ui`.
 
 ## 7. Log diagnostik (saat aplikasi berjalan)
 
-Log dipakai untuk melacak masalah ketika aplikasi sedang berjalan, termasuk di APK pada HP.
+Log dipakai untuk melacak masalah ketika aplikasi sedang berjalan, termasuk di APK pada HP. Tombol **Log** hanya tampil saat development (`__DEV__`), jadi tidak ada di APK rilis maupun mode `--no-dev`.
 
 **Di aplikasi:** ketuk **Log** di kanan atas, tersedia di setiap layar termasuk layar masuk. Isinya:
 
@@ -132,6 +139,7 @@ App.tsx, src/            aplikasi React Native (Expo)
   features/admin         antrean dan perubahan status
   shared/services        kamera (photoPicker), notifikasi (notifier), log (logger, crashHandlers)
   shared/presentation    layar Log diagnostik
+  app                    DemoProvider (perangkaian store dan sesi)
 server/                  backend REST (Node http, JSON file), log request di server/data/logs
 tests/                   tes logika/backend dan tes UI
 docs/                    dokumentasi per tugas

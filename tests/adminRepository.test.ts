@@ -4,7 +4,7 @@ import { DemoStore } from '../src/features/laundry/data/demoStore';
 import { DemoAdminRepository } from '../src/features/admin/data/demoAdminRepository';
 import { AdminStatusController } from '../src/features/admin/state/AdminStatusController';
 import { DEMO_EMAILS, DEMO_PASSWORD } from '../src/config/constants';
-const input = { orderId: 'LA-DEMO-001', expectedStatus: 'diterima', target: 'diproses' } as const;
+const input = { orderId: 'LA-1001', expectedStatus: 'diterima', target: 'diproses' } as const;
 function fixture() {
   const store = new DemoStore(() => new Date('2026-10-02T03:00:00Z'));
   store.login(DEMO_EMAILS.admin, DEMO_PASSWORD);

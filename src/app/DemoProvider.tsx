@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { API_BASE_URL, API_MODE } from '../../config/api';
-import { AuthApi } from '../../features/auth/data/authApi';
-import { clearSessionToken, loadSessionToken, setSessionExpiredHandler, setSessionToken } from '../../features/auth/data/sessionToken';
-import { ApiError } from '../../features/laundry/data/orderDto';
-import { DemoStore } from '../../features/laundry/data/demoStore';
-import { Button } from '../components/Button';
-import { logger } from '../services/logger';
-import { ui } from '../theme/theme';
+import { API_BASE_URL, API_MODE } from '../config/api';
+import { AuthApi } from '../features/auth/data/authApi';
+import { clearSessionToken, loadSessionToken, setSessionExpiredHandler, setSessionToken } from '../features/auth/data/sessionToken';
+import { ApiError } from '../features/laundry/data/orderDto';
+import { DemoStore } from '../features/laundry/data/demoStore';
+import { Button } from '../shared/components/Button';
+import { logger } from '../shared/services/logger';
+import { ui } from '../shared/theme/theme';
 
 const DemoContext = createContext<DemoStore | null>(null);
 

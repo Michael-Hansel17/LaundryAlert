@@ -34,7 +34,6 @@ export function SubmitLaundryView({ controller, onOpenOrder, onSimulateLoadError
   const success = state.submitStatus === 'success';
   return <>
     <Text style={ui.title}>Ajukan laundry</Text>
-    <Text style={ui.muted}>Data berhasil dimuat · {orders.length} pengajuan tercatat.</Text>
     <QuotaCard quota={quota} />
     <View style={ui.section}>
       <Text style={ui.subtitle}>Pengajuan terbaru</Text>
@@ -67,10 +66,8 @@ export function SubmitLaundryView({ controller, onOpenOrder, onSimulateLoadError
         <Button title="Coba kirim lagi" onPress={() => { void controller.submit(); }} />
       </View>}
       <Button title={success ? 'Pengajuan terkirim' : 'Kirim pengajuan'} loading={submitting} loadingTitle="Mengirim pengajuan..." onPress={() => { void controller.submit(); }} disabled={success || quota.remainingKg === 0} />
-      {submitting && <Text accessibilityLiveRegion="polite" style={ui.muted}>Sedang mengirim. Tombol dan form dikunci untuk mencegah pengajuan ganda.</Text>}
       {quota.remainingKg === 0 && <Text style={ui.error}>Kuota bulan ini sudah habis. Pengajuan baru tersedia pada bulan berikutnya.</Text>}
     </View>
-    <Text style={ui.muted}>Kuota berkurang setelah pengajuan tersimpan di server.</Text>
     {__DEV__ && onSimulateLoadError && onSimulateSubmitError && <View style={ui.card}>
       <Text style={ui.subtitle}>Uji kondisi layanan</Text>
       <Text style={ui.muted}>Panel demonstrasi tugas kuliah. Kegagalan hanya terjadi sekali; percobaan berikutnya kembali normal. Panel tidak tampil pada build produksi.</Text>

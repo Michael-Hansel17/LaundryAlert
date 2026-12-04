@@ -23,9 +23,9 @@ export function createSeed(now: Date): { accounts: DemoAccount[]; orders: Laundr
     };
   }
   return { accounts, orders: [
-    order('LA-DEMO-001', 0, 2, 'diterima', createdAt),
-    order('LA-DEMO-002', 0, 1.5, 'selesai', createdAt),
-    order('LA-DEMO-003', 2, 3, 'diproses', createdAt),
-    order('LA-DEMO-004', 0, 4, 'diambil', previousMonth),
+    order('LA-1001', 0, 2, 'diterima', createdAt),
+    order('LA-1002', 0, 1.5, 'selesai', createdAt),
+    order('LA-1003', 2, 3, 'diproses', createdAt),
+    order('LA-1004', 0, 4, 'diambil', previousMonth),
   ] };
 }

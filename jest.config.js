@@ -3,6 +3,8 @@ process.env.EXPO_PUBLIC_API_MODE = 'demo';
 
 module.exports = {
   preset: 'jest-expo',
+  // npm nests expo-modules-core under expo (SDK 58), but jest-expo requires it from outside.
+  modulePaths: ['<rootDir>/node_modules/expo/node_modules'],
   testMatch: ['<rootDir>/tests/ui/**/*.test.tsx'],
   modulePathIgnorePatterns: ['<rootDir>/tmp/', '<rootDir>/dist/'],
   collectCoverageFrom: [

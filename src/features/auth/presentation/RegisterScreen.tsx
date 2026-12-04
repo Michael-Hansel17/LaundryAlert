@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, TextInput } from 'react-native';
+import { Text, type TextInputInstance } from 'react-native';
 import type { RegistrationInput } from '../domain/models';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../../../shared/components/Button';
@@ -12,12 +12,12 @@ export function RegisterScreen() {
   const { signUp } = useAuth();
   const { busy, error, submit } = useFormSubmit(signUp);
   const [input, setInput] = useState<RegistrationInput>({ name: '', email: '', roomNumber: '', password: '', confirmPassword: '' });
-  const refs = [useRef<TextInput>(null), useRef<TextInput>(null), useRef<TextInput>(null), useRef<TextInput>(null)];
+  const refs = [useRef<TextInputInstance>(null), useRef<TextInputInstance>(null), useRef<TextInputInstance>(null), useRef<TextInputInstance>(null)];
   const next = (i: number) => () => refs[i]?.current?.focus();
   const set = (key: keyof RegistrationInput) => (value: string) => setInput((current) => ({ ...current, [key]: value }));
   return <Screen>
     <Text style={ui.title}>Daftar penghuni</Text>
-    <Text style={ui.muted}>Akun disimpan di server. Kata sandi disimpan dalam bentuk hash dan tidak dapat dibaca kembali.</Text>
+    <Text style={ui.muted}>Isi data di bawah untuk membuat akun.</Text>
     <Input label="Nama lengkap" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(0)} value={input.name} onChangeText={set('name')} autoComplete="name" />
     <Input ref={refs[0]} label="Email" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(1)} value={input.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
     <Input ref={refs[1]} label="Nomor kamar" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(2)} value={input.roomNumber} onChangeText={set('roomNumber')} placeholder="Contoh: B-102" autoCapitalize="characters" />
