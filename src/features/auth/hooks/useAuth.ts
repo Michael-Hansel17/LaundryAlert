@@ -6,7 +6,8 @@ import { clearSessionToken, saveSessionToken } from '../data/sessionToken';
 import type { RegistrationInput } from '../domain/models';
 import { validateLogin, validateRegistration } from '../domain/validation';
 
-// Logs the outcome of an auth action (email only, never the password) and rethrows failures.
+// Logs the outcome of an auth action and rethrows failures. Never the password; the email is masked
+// by the logger (pe***@domain) because the log is stored on the device and can be shared.
 async function traced<T>(action: string, email: string, run: () => Promise<T>): Promise<T> {
   try {
     const result = await run();

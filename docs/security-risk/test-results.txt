@@ -1,0 +1,19 @@
+✔ ring buffer menyimpan hanya entri terbaru (5.1992ms)
+✔ redaksi menyembunyikan sandi, token, Authorization, dan foto base64 (2.8666ms)
+✔ log dipersist ke storage dan dimuat lagi setelah restart (1.4225ms)
+✔ storage rusak tidak menggagalkan logger (1.3018ms)
+✔ exportText memuat konteks perangkat dan setiap entri (0.8156ms)
+✔ crash handler mencatat error lalu meneruskan ke handler bawaan (0.7307ms)
+✔ ApiClient mengirim X-Request-Id dan mencatat status, durasi, serta kegagalan jaringan (38.1468ms)
+✔ risiko 1: izin mikrofon tidak diminta dan diblokir di manifest Android (3.9245ms)
+✔ risiko 2: token sesi ditulis ke secure store, bukan AsyncStorage (0.7107ms)
+✔ risiko 2: token lama di AsyncStorage dipindah ke secure store lalu dihapus (0.2604ms)
+✔ risiko 3: email disamarkan di data, pesan, error, dan log yang diekspor (5.7184ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1338.8195
