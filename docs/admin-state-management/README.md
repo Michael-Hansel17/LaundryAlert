@@ -35,5 +35,5 @@ Bukti tambahan: [gagal simpan dengan pilihan tetap tersedia](07-submit-error.png
 - [Tes UI admin](../../tests/ui/adminStatus.test.tsx): loading, loaded, empty, filter/navigasi, load error/retry, pilihan kosong, tiga transisi invalid, submit loading/double tap, submit error/retry, order hilang, dan status final.
 - [Tes repository/controller admin](../../tests/adminRepository.test.ts): load retry, double tap dengan store nyata, subscription, pemberitahuan selesai sekali, submit retry tanpa penulisan saat gagal, abort, sesi berubah, status berubah selama request, akses penghuni, transisi tidak sah, serta order hilang.
 - Output verifikasi akhir: [test-results.txt](test-results.txt).
-- Saat menyusun tes, fixture status final sempat menunjuk LA-1003 (Diproses). Fixture diperbaiki menjadi LA-1004 (Sudah diambil), lalu semua tes UI lulus. Ini koreksi tes oleh Codex.
+- Saat menyusun tes, fixture status final sempat menunjuk LA-1003 (Diproses). Fixture diperbaiki menjadi LA-1004 (Sudah diambil), lalu semua tes UI lulus.
 - Repository memiliki jeda/error simulasi, tetapi perubahan order kini dipersist ke AsyncStorage. Restart/reload memuat data lokal terakhir. Pembatasan peran aplikasi belum menggantikan keamanan backend.

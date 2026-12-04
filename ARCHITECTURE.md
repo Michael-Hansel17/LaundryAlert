@@ -158,7 +158,7 @@ AdminStatusView membaca snapshot controller melalui useSyncExternalStore. Contro
 
 Load memakai AbortController dan version agar respons request lama tidak mengganti state terbaru. Submit dibatalkan saat halaman dilepas. Repository mengecek sesi admin, melakukan jeda simulasi, mengecek sesi dan expectedStatus kembali, lalu memanggil aturan domain melalui DemoStore.updateStatus. Status yang berubah selama request ditolak, sehingga request lama tidak menambah timeline atau pemberitahuan kedua. Queue yang masih terpasang ikut berubah melalui subscription.
 
-Penggantian dengan Firebase harus memindahkan pemeriksaan status/role serta commit ke transaksi dan aturan akses backend. Jeda dan failNextLoad/failNextUpdate hanya untuk demonstrasi. Detail tes, bukti enam kondisi, langkah demo dan catatan AI/review pribadi terdapat di [docs/admin-state-management/README.md](docs/admin-state-management/README.md).
+Penggantian dengan Firebase harus memindahkan pemeriksaan status/role serta commit ke transaksi dan aturan akses backend. Jeda dan failNextLoad/failNextUpdate hanya untuk demonstrasi. Detail tes, bukti enam kondisi, dan langkah demo terdapat di [docs/admin-state-management/README.md](docs/admin-state-management/README.md).
 
 ## Tahap integrasi Firebase
 
