@@ -128,7 +128,7 @@ function fakeNotifier(initial: NotifyPermission, onRequest: NotifyPermission = '
 }
 const order = (id: string, status: LaundryOrder['status']): LaundryOrder => ({ ...createSeed(now).orders[0], id, status });
 
-test('notifikasi: izin diminta hanya saat opt-in; yang sudah selesai sebelumnya tidak diumumkan ulang', async () => {
+test('notifikasi: state/check tidak pernah meminta izin; yang sudah selesai sebelumnya tidak diumumkan ulang', async () => {
   const { notifier, sent } = fakeNotifier('undetermined');
   const ready = new ReadyNotifier(notifier, memoryStorage(), 'k');
   assert.deepEqual(await ready.state(), { permission: 'undetermined', enabled: false });
@@ -165,4 +165,64 @@ test('notifikasi: pengaturan bertahan setelah restart dan bisa dimatikan; izin d
   assert.deepEqual(await restarted.check([order('D', 'selesai')]), []);
   const revoked = new ReadyNotifier(fakeNotifier('denied').notifier, storage, 'k');
   assert.equal((await revoked.state()).enabled, false);
+});
+
+// Issue #3: prompt izin muncul sekali saat pertama dipakai, tanpa harus mengetuk tombol.
+function countingNotifier(initial: NotifyPermission, onRequest: NotifyPermission = 'granted') {
+  const fake = fakeNotifier(initial, onRequest);
+  let requests = 0;
+  const notifier: Notifier = { ...fake.notifier, requestPermission: () => { requests += 1; return fake.notifier.requestPermission(); } };
+  return { notifier, sent: fake.sent, requests: () => requests };
+}
+
+test('notifikasi #3: pertama dipakai → prompt sekali, diizinkan → aktif tanpa mengumumkan order lama', async () => {
+  const storage = memoryStorage();
+  const { notifier, sent, requests } = countingNotifier('undetermined');
+  const ready = new ReadyNotifier(notifier, storage, 'k');
+  const state = await ready.promptOnce([order('OLD', 'selesai')]);
+  assert.deepEqual(state, { permission: 'granted', enabled: true });
+  assert.equal(requests(), 1);
+  assert.deepEqual(await ready.check([order('OLD', 'selesai'), order('NEW', 'selesai')]), ['NEW']);
+  assert.equal(sent.length, 1);
+  assert.equal(await ready.promptOnce([]), null, 'tidak diminta lagi');
+  const restarted = countingNotifier('granted');
+  assert.equal(await new ReadyNotifier(restarted.notifier, storage, 'k').promptOnce([]), null, 'tidak diminta lagi setelah restart');
+  assert.equal(restarted.requests(), 0);
+});
+
+test('notifikasi #3: prompt ditolak atau ditutup tidak diulang otomatis; tombol kartu tetap bisa meminta', async () => {
+  for (const answer of ['denied', 'undetermined'] as const) {
+    const storage = memoryStorage();
+    const first = countingNotifier('undetermined', answer);
+    assert.deepEqual(await new ReadyNotifier(first.notifier, storage, 'k').promptOnce([]), { permission: answer, enabled: false });
+    const next = countingNotifier('undetermined');
+    const ready = new ReadyNotifier(next.notifier, storage, 'k');
+    assert.equal(await ready.promptOnce([]), null);
+    assert.equal(next.requests(), 0);
+    assert.equal((await ready.enable([])).enabled, true, 'kartu "Aktifkan notifikasi" tetap meminta izin');
+  }
+});
+
+test('notifikasi #3: izin sudah diblokir atau tidak didukung → tanpa dialog; pilihan lama dihormati', async () => {
+  for (const permission of ['denied', 'unsupported'] as const) {
+    const { notifier, requests } = countingNotifier(permission);
+    assert.deepEqual(await new ReadyNotifier(notifier, memoryStorage(), 'k').promptOnce([]), { permission, enabled: false });
+    assert.equal(requests(), 0);
+  }
+  // Pengguna yang dulu mematikan notifikasi lewat kartu (data tanpa flag prompted) tidak dinyalakan ulang.
+  const storage = memoryStorage();
+  await storage.setItem('k', JSON.stringify({ enabled: false, notified: [] }));
+  const legacy = countingNotifier('granted');
+  const ready = new ReadyNotifier(legacy.notifier, storage, 'k');
+  assert.equal(await ready.promptOnce([]), null);
+  assert.equal((await ready.state()).enabled, false);
+});
+
+test('notifikasi #3: refresh yang tumpang tindih hanya memunculkan satu dialog', async () => {
+  const { notifier, requests } = countingNotifier('undetermined');
+  const ready = new ReadyNotifier(notifier, memoryStorage(), 'k');
+  const [a, b] = await Promise.all([ready.promptOnce([]), ready.promptOnce([])]);
+  assert.equal(requests(), 1);
+  assert.equal(a?.enabled, true);
+  assert.equal(b, null);
 });
