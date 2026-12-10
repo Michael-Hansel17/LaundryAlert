@@ -43,7 +43,7 @@ Tombol "Masuk demo penghuni/admin" di layar masuk mengisi akun ini dan tetap mas
 
 ## 4. Alur demo end-to-end (±5 menit)
 
-1. **Penghuni:** Masuk demo penghuni → Beranda menampilkan kuota dan laundry aktif. Ketuk **Aktifkan notifikasi** dan izinkan (browser/OS akan meminta izin).
+1. **Penghuni:** Masuk demo penghuni → Beranda menampilkan kuota dan laundry aktif. Di Android/iOS, prompt izin notifikasi muncul sekali saat data pertama kali dimuat; izinkan. Di web (atau bila prompt ditutup), ketuk **Aktifkan notifikasi** di kartu Beranda.
 2. **Ajukan:** `+ Ajukan laundry` → isi berat `2,5` (opsional catatan dan foto: **Ambil foto** atau **Pilih dari galeri**) → **Kirim pengajuan**. Kuota berkurang.
 3. **Admin:** Keluar → Masuk demo admin → antrean berisi pengajuan tadi → buka detail → pilih tahap berikutnya → **Simpan status**. Ulangi sampai **Selesai**.
 4. **Penghuni:** Masuk lagi sebagai penghuni (atau tunggu ±15 detik bila masih terbuka). Status menjadi **Selesai**, kartu "Cucian siap diambil" muncul dan notifikasi dikirim.

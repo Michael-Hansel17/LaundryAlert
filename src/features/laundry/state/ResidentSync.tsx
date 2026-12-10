@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { API_BASE_URL, API_MODE } from '../../../config/api';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { createNotifier } from '../../../shared/services/notifier';
@@ -48,6 +49,12 @@ export function ResidentSyncProvider({ children }: { children: ReactNode }) {
       await store.replaceOrders(orders);
       latest.current = orders;
       if (mine === version.current) setStatus('loaded');
+      // Issue #3: ask for notification permission once, right after the first data arrives (so orders
+      // that were already finished are not announced). Web browsers only allow it after a tap: card only.
+      if (readyNotifier && Platform.OS !== 'web') {
+        const prompted = await readyNotifier.promptOnce(orders);
+        if (prompted) setNotify(prompted);
+      }
       await readyNotifier?.check(orders);
     } catch (reason) {
       if (controller.signal.aborted || mine !== version.current) return;

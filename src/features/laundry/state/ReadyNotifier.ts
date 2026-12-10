@@ -3,11 +3,12 @@ import { formatKg } from '../../../shared/utils/format';
 import type { KeyValueStorage } from '../data/localLaundryStorage';
 import type { LaundryOrder } from '../domain/models';
 
-interface Saved { enabled: boolean; notified: string[] }
+interface Saved { enabled: boolean; notified: string[]; prompted: boolean }
 export interface NotifyState { permission: NotifyPermission; enabled: boolean }
 
-// "Laundry selesai" alert. The user opts in (the system permission is asked only then); an order
-// is announced once, and orders already finished when notifications are switched on are not replayed.
+// "Laundry selesai" alert. The system permission is asked once on first use (promptOnce, issue #3)
+// and again whenever the user taps "Aktifkan notifikasi"; an order is announced once, and orders
+// already finished when notifications are switched on are not replayed.
 export class ReadyNotifier {
   private saved: Saved | null = null;
   constructor(private notifier: Notifier, private storage: KeyValueStorage, private key: string) {}
@@ -17,8 +18,13 @@ export class ReadyNotifier {
     try {
       const raw = await this.storage.getItem(this.key);
       const data = raw ? JSON.parse(raw) as Partial<Saved> : {};
-      this.saved = { enabled: data.enabled === true, notified: Array.isArray(data.notified) ? data.notified.filter((id) => typeof id === 'string') : [] };
-    } catch { this.saved = { enabled: false, notified: [] }; }
+      this.saved = {
+        enabled: data.enabled === true,
+        notified: Array.isArray(data.notified) ? data.notified.filter((id) => typeof id === 'string') : [],
+        // Saved before this flag existed: the user already chose via the card, never prompt them again.
+        prompted: raw ? data.prompted !== false : false,
+      };
+    } catch { this.saved = { enabled: false, notified: [], prompted: true }; }
     return this.saved;
   }
   private async persist() {
@@ -39,6 +45,24 @@ export class ReadyNotifier {
       await this.persist();
     }
     return { permission, enabled: permission === 'granted' };
+  }
+  // First use (issue #3): show the system prompt once without waiting for the card's button.
+  // Granted → notifications are switched on. Dismissed or denied → nothing changes and the card
+  // still offers "Aktifkan notifikasi". Returns null when it already ran for this account.
+  private prompting: Promise<NotifyState | null> | null = null;
+  promptOnce(orders: readonly LaundryOrder[]): Promise<NotifyState | null> {
+    // Overlapping refreshes share one attempt, so the system dialog can never appear twice.
+    if (this.prompting) return this.prompting.then(() => null);
+    return this.prompting = this.runPrompt(orders);
+  }
+  private async runPrompt(orders: readonly LaundryOrder[]): Promise<NotifyState | null> {
+    const saved = await this.load();
+    if (saved.prompted) return null;
+    saved.prompted = true;
+    await this.persist(); // before the prompt: closing the app mid-prompt must not ask again on every start
+    const permission = await this.notifier.getPermission();
+    if (permission === 'undetermined' || permission === 'granted') return this.enable(orders);
+    return { permission, enabled: false };
   }
   async disable(): Promise<NotifyState> {
     const saved = await this.load();
