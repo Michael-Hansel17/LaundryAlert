@@ -25,7 +25,7 @@ LaundryAlert/
 │   ├── navigation/
 │   └── shared/             # components, hooks, presentation, services, theme, utils
 ├── server/                 # backend REST, auth, logger
-├── scripts/                # menjalankan dev dan demo persistence
+├── scripts/                # demo local persistence
 ├── tests/                  # *.test.ts (logika/backend), ui/*.test.tsx
 └── docs/
 ```

@@ -18,9 +18,9 @@ npm install
 npm run dev
 ```
 
-Perintah ini menyalakan **backend API** (`http://localhost:3001`) dan **aplikasi web Expo** (`http://localhost:8081`) bersamaan. Buka `http://localhost:8081`. Ctrl+C menghentikan keduanya.
+Perintah ini menyalakan **backend API** (`http://localhost:3001`) dan **aplikasi web Expo** (`http://localhost:8081`) bersamaan lewat [`concurrently`](https://www.npmjs.com/package/concurrently). Buka `http://localhost:8081`. Log diberi label berwarna `[API]` dan `[APP]`. Ctrl+C menghentikan keduanya, dan bila salah satu berhenti yang lain ikut dihentikan.
 
-Android atau iOS: `npm run dev -- android` / `npm run dev -- ios`.
+Android atau iOS: `npm run dev:android` / `npm run dev:ios`.
 Android emulator perlu `EXPO_PUBLIC_API_URL=http://10.0.2.2:3001`. HP fisik memakai IP LAN komputer, misalnya `http://192.168.1.10:3001`.
 
 Data server disimpan di `server/data/` (diabaikan git). Hapus folder itu untuk mengembalikan data ke kondisi awal.
