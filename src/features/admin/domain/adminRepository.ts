@@ -4,4 +4,8 @@ export interface AdminRepository {
   load(signal: AbortSignal): Promise<readonly LaundryOrder[]>;
   update(input: StatusUpdateInput, signal: AbortSignal): Promise<LaundryOrder>;
   subscribe(listener: (orders: readonly LaundryOrder[]) => void): () => void;
+  // True while a change of this order is saved on the device and not yet on the server (offline).
+  isPending?(orderId: string): boolean;
+  // True when the last load could not reach the server and returned the copy saved on the device.
+  isOffline?(): boolean;
 }

@@ -1,11 +1,14 @@
 import type { DemoStore } from '../../laundry/data/demoStore';
 import type { OrdersGateway } from '../../laundry/data/ordersGateway';
 import type { AdminRepository, StatusUpdateInput } from '../domain/adminRepository';
+import { isOfflineError, type StatusSyncEngine } from './statusSync';
 
 // Backend boundary for the admin: the queue and status changes live on the server;
 // the local store only mirrors them so every screen shows the same data.
+// With a sync engine, a status change made without a connection is queued on the device
+// and sent later (issue #5) instead of being lost.
 export class ApiAdminRepository implements AdminRepository {
-  constructor(private store: DemoStore, private gateway: OrdersGateway, private userId: string) {}
+  constructor(private store: DemoStore, private gateway: OrdersGateway, private userId: string, readonly sync?: StatusSyncEngine) {}
   private assertSession(signal?: AbortSignal) {
     const user = this.store.getSnapshot().user;
     if (signal?.aborted) throw new Error('Operasi dibatalkan.');
@@ -15,20 +18,48 @@ export class ApiAdminRepository implements AdminRepository {
     this.assertSession();
     return [...this.store.visibleOrders()].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   }
+  private offline = false;
   async load(signal: AbortSignal) {
     this.assertSession(signal);
-    const orders = await this.gateway.list(signal);
+    // Send waiting changes first so the list below already contains them.
+    if (this.sync) await this.sync.flush(signal).catch(() => undefined);
+    let orders;
+    try {
+      orders = await this.gateway.list(signal);
+    } catch (error) {
+      // No connection: keep working with the copy saved on the device (it already shows queued changes).
+      // Only after this app run got real data from the server (the store may still hold demo seed data).
+      if (!this.sync?.hasServerData || signal.aborted || !isOfflineError(error)) throw error;
+      this.offline = true;
+      return this.snapshot();
+    }
     this.assertSession(signal);
-    await this.store.replaceOrders(orders);
+    await this.store.replaceOrders(this.sync ? this.sync.overlay(orders) : orders);
+    if (this.sync) this.sync.hasServerData = true;
+    this.offline = false;
     return this.snapshot();
   }
+  // True when the last load could not reach the server and shows the device's copy.
+  isOffline() { return this.offline; }
   async update(input: StatusUpdateInput, signal: AbortSignal) {
     this.assertSession(signal);
-    const order = await this.gateway.updateStatus(input.orderId, input.expectedStatus, input.target, signal);
-    this.assertSession();
-    await this.store.upsertRemoteOrder(order);
-    return order;
+    if (this.sync) {
+      await this.sync.ready();
+      // An older change of this order is still waiting: keep the order of changes.
+      if (this.sync.hasPending(input.orderId)) return this.sync.enqueue(input);
+    }
+    try {
+      const order = await this.gateway.updateStatus(input.orderId, input.expectedStatus, input.target, signal);
+      this.assertSession();
+      await this.store.upsertRemoteOrder(order);
+      return order;
+    } catch (error) {
+      if (!this.sync || signal.aborted || !isOfflineError(error)) throw error;
+      this.assertSession();
+      return this.sync.enqueue(input);
+    }
   }
+  isPending(orderId: string) { return this.sync?.hasPending(orderId) ?? false; }
   subscribe(listener: Parameters<AdminRepository['subscribe']>[0]) {
     return this.store.subscribe(() => {
       const user = this.store.getSnapshot().user;

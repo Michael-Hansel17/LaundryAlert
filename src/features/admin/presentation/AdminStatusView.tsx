@@ -31,9 +31,26 @@ export function AdminStatusView({ controller, onOpenOrder, onSimulateLoadError, 
   const filtered = state.orders.filter((entry) => state.filter === 'semua' || entry.status === state.filter);
   return <>
     <Text style={ui.title}>{state.orderId ? 'Kelola status laundry' : 'Antrean laundry'}</Text>
+    {(state.offline || state.pendingCount > 0) && <View style={ui.card} accessibilityLiveRegion="polite">
+      <Text style={ui.subtitle}>{state.offline ? 'Tidak ada koneksi ke server' : 'Menunggu sinkronisasi'}</Text>
+      {state.offline && <Text style={ui.body}>Menampilkan data terakhir yang tersimpan di perangkat.</Text>}
+      {state.pendingCount > 0 && <Text style={ui.body}>
+        {state.pendingCount} perubahan status belum terkirim. {state.syncing ? 'Sedang mengirim...' : 'Akan dikirim otomatis saat koneksi kembali.'}
+      </Text>}
+    </View>}
+    {state.conflicts.length > 0 && <View style={ui.card}>
+      <Text style={ui.subtitle}>Perubahan offline ditolak server</Text>
+      {state.conflicts.map((conflict, index) => <Text key={`${conflict.orderId}-${index}`} accessibilityRole="alert" style={ui.error}>
+        {conflict.orderId} → {STATUS_LABELS[conflict.target]}: {conflict.message}
+      </Text>)}
+      <Text style={ui.muted}>Data sudah diganti dengan versi server. Periksa lalu ubah lagi bila perlu.</Text>
+      <Button title="Tutup pemberitahuan" variant="secondary" onPress={() => controller.dismissConflicts()} />
+    </View>}
     {state.orderId ? !order ? <EmptyState title="Laundry tidak ditemukan" message="Kembali ke antrean dan pilih laundry yang tersedia." /> : <>
       <OrderDetails order={order} />
-      {state.submitStatus === 'success' && <Text accessibilityLiveRegion="polite" style={ui.body}>Status berhasil disimpan. {order.status === 'selesai' ? 'Pemberitahuan tersedia untuk penghuni.' : 'Data penghuni telah diperbarui.'}</Text>}
+      {state.submitStatus === 'success' && <Text accessibilityLiveRegion="polite" style={ui.body}>{state.queued
+        ? 'Status disimpan di perangkat karena tidak ada koneksi. Perubahan akan dikirim otomatis saat koneksi kembali.'
+        : `Status berhasil disimpan. ${order.status === 'selesai' ? 'Pemberitahuan tersedia untuk penghuni.' : 'Data penghuni telah diperbarui.'}`}</Text>}
       {nextStatus(order.status) ? <View style={ui.card}>
         <Text style={ui.subtitle}>Perbarui status</Text>
         <Text style={ui.body}>Pilih status tujuan</Text>
