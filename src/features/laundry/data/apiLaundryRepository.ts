@@ -40,7 +40,8 @@ export class ApiLaundryRepository implements LaundryRepository {
   async submit(input: LaundrySubmissionInput, signal: AbortSignal): Promise<LaundryOrder> {
     const body = await this.client.request('/api/orders', {
       method: 'POST',
-      body: JSON.stringify({ weight: input.weight, notes: input.notes, photoUri: input.photoUri, userName: this.user.name, roomNumber: this.user.roomNumber }),
+      // Name and room are taken by the server from the signed-in account.
+      body: JSON.stringify({ weight: input.weight, notes: input.notes, photoUri: input.photoUri }),
     }, signal);
     const order = parseOrder((body as { order?: unknown } | null)?.order);
     this.orders = [order, ...this.orders.filter((existing) => existing.id !== order.id)];
