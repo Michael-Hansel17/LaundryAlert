@@ -49,8 +49,10 @@ export function transitionOrder(order: LaundryOrder, target: LaundryStatus, now:
   if (nextStatus(order.status) !== target) {
     throw new Error('Status harus maju satu tahap sesuai urutan.');
   }
+  // The pickup code has done its job once the bag is collected.
+  const { pickupCode: _used, ...collected } = order;
   return {
-    ...order, status: target, updatedAt: now,
+    ...(target === 'diambil' ? collected : order), status: target, updatedAt: now,
     statusHistory: [...order.statusHistory, { status: target, at: now }],
     ...(target === 'selesai' ? { completedAt: now } : {}),
     ...(target === 'diambil' ? { pickedUpAt: now } : {}),

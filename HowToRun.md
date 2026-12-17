@@ -50,6 +50,24 @@ Tombol "Masuk demo penghuni/admin" di layar masuk mengisi akun ini dan tetap mas
 5. **Ubah/hapus:** Buka detail pengajuan berstatus Diterima → Edit pengajuan atau Hapus pengajuan.
 6. **Persistensi:** Muat ulang halaman. Sesi login dan data tetap ada.
 
+### Serah terima lewat QR (paling meyakinkan dengan dua HP)
+
+1. **Penghuni:** buka laundry berstatus **Selesai** (atau ketuk **Tunjukkan QR pengambilan** di kartu Beranda). QR dan kode 6 karakter tampil, misalnya `K7Q 4M2`.
+2. **Admin:** di antrean ketuk **Pindai QR pengambilan** → izinkan kamera → arahkan ke QR di HP penghuni. Muncul "Cucian diserahkan" dengan kamar dan nama penghuni, dan status menjadi **Sudah diambil**.
+3. **Tanpa kamera** (web, atau izin ditolak): ketik kodenya di **Masukkan kode manual**.
+4. **Keamanan:** pindai QR yang sama sekali lagi, atau ketik kode asal. Server menolak ("Kode tidak dikenali atau cucian ini sudah diambil"). Admin tidak pernah menerima kode dari server, jadi kode hanya bisa didapat dari HP penghuni.
+
+Data awal sudah berisi satu laundry Selesai milik penghuni demo dengan kode `K7Q4M2`.
+
+### Mode offline admin
+
+1. **Admin (HP):** buka antrean saat masih online, supaya data tersimpan di perangkat.
+2. Nyalakan **mode pesawat**. Ketuk **Tandai Diproses** pada sebuah kartu. Muncul "Tidak ada koneksi ke server" / "1 perubahan status belum terkirim".
+3. Matikan mode pesawat. Dalam ±15 detik (atau saat aplikasi dibuka lagi) perubahan terkirim otomatis dan HP penghuni ikut berubah.
+4. Bila admin lain sudah mengubah laundry yang sama, server menang dan admin mendapat pemberitahuan "Perubahan offline ditolak server".
+
+Serah terima lewat QR sengaja tidak bisa offline: kodenya harus dicek server.
+
 ## 5. Mendemokan kondisi error, kosong, dan izin
 
 | Kondisi | Cara |

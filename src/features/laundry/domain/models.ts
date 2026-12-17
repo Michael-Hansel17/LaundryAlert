@@ -19,6 +19,8 @@ export interface LaundryOrder {
   photoUri?: string;
   completedAt?: string;
   pickedUpAt?: string;
+  // Set while status = selesai; only the resident who owns the order receives it (see pickup.ts).
+  pickupCode?: string;
 }
 
 export interface QuotaInfo {

@@ -10,6 +10,7 @@ import { hashPassword, signToken, verifyPassword, verifyToken } from './auth';
 import { noopLogger, type ServerLogger } from './logger';
 import { isPhotoUri, validOrder } from '../src/features/laundry/domain/orderValidation';
 import { LAUNDRY_STATUSES, type LaundryOrder, type LaundryStatus } from '../src/features/laundry/domain/models';
+import { assignPickupCode, parsePickupInput, withoutPickupCode } from '../src/features/laundry/domain/pickup';
 import { assertWithinQuota, calculateQuota, normalizeNotes, parseWeight, transitionOrder } from '../src/features/laundry/domain/rules';
 
 interface ServerOptions {
@@ -29,6 +30,8 @@ interface ServerOptions {
 }
 
 interface StoredAccount { user: User; salt: string; hash: string }
+// Pickup codes are proof of handover, so they come from the OS random source rather than Math.random.
+const secureRandom = () => randomBytes(4).readUInt32BE(0) / 2 ** 32;
 
 // REST backend for the MVP. Identity comes from the signed Bearer token (see auth.ts);
 // X-User-Id / X-User-Role are honoured only with the test-only allowHeaderAuth option.
@@ -38,6 +41,8 @@ interface StoredAccount { user: User; salt: string; hash: string }
 //   PUT    /api/orders/:id        resident edits own order while status = diterima
 //   DELETE /api/orders/:id        resident deletes own order while status = diterima
 //   PATCH  /api/orders/:id/status admin moves an order one step forward
+//   POST   /api/pickups          admin hands over a finished order: { code } from the resident's QR -> diambil
+// Pickup codes are sent only to the resident who owns the order, never to staff.
 export function createApiServer(options: ServerOptions = {}): Server {
   const clock = options.clock ?? (() => new Date());
   const log = options.logger ?? noopLogger;
@@ -51,6 +56,8 @@ export function createApiServer(options: ServerOptions = {}): Server {
   } else if (options.seed) {
     orders = [...options.seed];
   }
+  // Finished orders saved before pickup codes existed get one now, so every bag waiting for pickup has a QR.
+  for (const order of [...orders]) orders = orders.map((entry) => entry.id === order.id ? assignPickupCode(entry, orders, secureRandom) : entry);
   let accounts: StoredAccount[] = [];
   if (options.accountsFile && existsSync(options.accountsFile)) {
     const saved: unknown = JSON.parse(readFileSync(options.accountsFile, 'utf8'));
@@ -173,17 +180,34 @@ export function createApiServer(options: ServerOptions = {}): Server {
         return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
       }
       const match = /^\/api\/orders(?:\/([^/]+)(\/status)?)?$/.exec(url.pathname);
-      if (!match) return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
+      const pickup = url.pathname === '/api/pickups';
+      if (!match && !pickup) return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
       if (req.headers['x-simulate-failure']) return send(res, 503, { message: 'Server simulasi sedang gagal. Silakan coba lagi.' });
       const identity = identify(req);
       if (!identity) return send(res, 401, { message: 'Sesi tidak valid atau sudah berakhir. Silakan masuk kembali.' });
       const userId = identity.user.id;
       trace.set(res, { ...trace.get(res), userId });
       const isAdmin = identity.user.role === 'admin';
-      const [, id, statusPath] = match;
+      const forCaller = (order: LaundryOrder) => isAdmin ? withoutPickupCode(order) : order;
+
+      if (pickup) {
+        if (req.method !== 'POST') return send(res, 405, { message: 'Metode tidak didukung.' });
+        if (!isAdmin) return send(res, 403, { message: 'Hanya admin yang dapat mengonfirmasi pengambilan laundry.' });
+        const input = await readJson(req);
+        const code = parsePickupInput(String(input.code ?? ''));
+        if (!code) return send(res, 422, { message: 'Ini bukan kode pengambilan LaundryAlert.' });
+        const ready = orders.find((order) => order.status === 'selesai' && order.pickupCode === code);
+        if (!ready) return send(res, 404, { message: 'Kode tidak dikenali atau cucian ini sudah diambil.' });
+        const collected = transitionOrder(ready, 'diambil', clock().toISOString());
+        orders = orders.map((order) => order.id === ready.id ? collected : order);
+        save();
+        log.log('info', 'Laundry diambil lewat kode QR', { reqId, orderId: ready.id, userId });
+        return send(res, 200, { order: forCaller(collected) });
+      }
+      const [, id, statusPath] = match!;
 
       if (!id) {
-        if (req.method === 'GET') return send(res, 200, { orders: isAdmin ? orders : orders.filter((order) => order.userId === userId) });
+        if (req.method === 'GET') return send(res, 200, { orders: isAdmin ? orders.map(withoutPickupCode) : orders.filter((order) => order.userId === userId) });
         if (req.method === 'POST') {
           if (isAdmin) return send(res, 403, { message: 'Admin tidak dapat membuat pengajuan laundry.' });
           const input = await readJson(req);
@@ -215,10 +239,10 @@ export function createApiServer(options: ServerOptions = {}): Server {
         if (!LAUNDRY_STATUSES.includes(target)) return send(res, 422, { message: 'Status tujuan tidak dikenal.' });
         if (input.expectedStatus !== current.status) return send(res, 409, { message: 'Status sudah berubah. Muat ulang data sebelum menyimpan.' });
         let updated: LaundryOrder;
-        try { updated = transitionOrder(current, target, clock().toISOString()); } catch (error) { return send(res, 422, { message: (error as Error).message }); }
+        try { updated = assignPickupCode(transitionOrder(current, target, clock().toISOString()), orders, secureRandom); } catch (error) { return send(res, 422, { message: (error as Error).message }); }
         orders = orders.map((order) => order.id === current.id ? updated : order);
         save();
-        return send(res, 200, { order: updated });
+        return send(res, 200, { order: forCaller(updated) });
       }
 
       // PUT / DELETE: only the owner, only while still "diterima".

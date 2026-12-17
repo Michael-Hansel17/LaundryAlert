@@ -26,4 +26,9 @@ export class OrdersGateway {
     const body = await this.client.request(`/api/orders/${encodeURIComponent(orderId)}/status`, { method: 'PATCH', body: JSON.stringify({ expectedStatus, target }) }, signal);
     return parseOrder((body as { order?: unknown } | null)?.order);
   }
+  // Admin: hands over the finished order whose pickup code the resident showed (QR or typed).
+  async confirmPickup(code: string, signal: AbortSignal): Promise<LaundryOrder> {
+    const body = await this.client.request('/api/pickups', { method: 'POST', body: JSON.stringify({ code }) }, signal);
+    return parseOrder((body as { order?: unknown } | null)?.order);
+  }
 }

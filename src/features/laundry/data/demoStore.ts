@@ -2,6 +2,7 @@ import { authenticate, registerAccount, type DemoAccount } from '../../auth/data
 import type { RegistrationInput, User } from '../../auth/domain/models';
 import type { CompletionNotice, LaundryOrder, LaundryStatus } from '../domain/models';
 import { assertWithinQuota, calculateQuota, normalizeNotes, parseWeight, transitionOrder } from '../domain/rules';
+import { assignPickupCode, parsePickupInput } from '../domain/pickup';
 import { createSeed } from './seed';
 import { LocalLaundryStorage, type KeyValueStorage } from './localLaundryStorage';
 
@@ -74,6 +75,9 @@ export class DemoStore {
       draft.updateStatus(orderId, target);
       return draft.state.orders.find((order) => order.id === orderId)!;
     }, signal);
+  }
+  confirmPickupPersisted(input: string, signal?: AbortSignal) {
+    return this.commit((draft) => draft.confirmPickup(input), signal);
   }
   // Backend is the source of truth. These keep the local copy in step so every screen shows the same data.
   private noticesFor(orders: readonly LaundryOrder[], existing: readonly CompletionNotice[]) {
@@ -189,11 +193,22 @@ export class DemoStore {
     const order = this.state.orders.find((o) => o.id === orderId);
     if (!order) throw new Error('Laundry tidak ditemukan.');
     const now = this.clock().toISOString();
-    const updated = transitionOrder(order, target, now);
+    const updated = assignPickupCode(transitionOrder(order, target, now), this.state.orders);
     const notices = target === 'selesai'
       ? [...this.state.notices, { id: `notice-${orderId}`, orderId, userId: order.userId, createdAt: now }]
       : this.state.notices;
     this.publish({ ...this.state, orders: this.state.orders.map((o) => o.id === orderId ? updated : o), notices });
+  }
+  // Simulated POST /api/pickups: same checks as the server.
+  confirmPickup(input: string): LaundryOrder {
+    this.session('admin');
+    const code = parsePickupInput(input);
+    if (!code) throw new Error('Ini bukan kode pengambilan LaundryAlert.');
+    const ready = this.state.orders.find((o) => o.status === 'selesai' && o.pickupCode === code);
+    if (!ready) throw new Error('Kode tidak dikenali atau cucian ini sudah diambil.');
+    const collected = transitionOrder(ready, 'diambil', this.clock().toISOString());
+    this.publish({ ...this.state, orders: this.state.orders.map((o) => o.id === ready.id ? collected : o) });
+    return collected;
   }
   dismissNotice(id: string) {
     const user = this.session('resident');

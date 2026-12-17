@@ -17,7 +17,7 @@ Backend jalan di `http://localhost:3001`, aplikasi web di `http://localhost:8081
 
 | Status | Fitur |
 |---|---|
-| Sudah dibuat | Login/registrasi lewat backend, dashboard penghuni, pengajuan (+foto), detail/progres, edit/hapus, riwayat, antrean admin/filter, pembaruan status, notifikasi lokal saat Selesai, log diagnostik |
+| Sudah dibuat | Login/registrasi lewat backend, dashboard penghuni, pengajuan (+foto), detail/progres, edit/hapus, riwayat, antrean admin/filter, pembaruan status, notifikasi lokal saat Selesai, serah terima lewat QR, perubahan status admin saat offline, log diagnostik |
 | Masih disederhanakan | Token buatan sendiri (bukan Firebase Auth), notifikasi lokal tanpa push server, penyimpanan backend berupa file JSON |
 | Tahap berikutnya | Firebase Authentication, Firestore, aturan akses server, push melalui Expo/FCM ([rancangan](docs/firebase-design.md)) |
 
@@ -28,6 +28,7 @@ Batasan dan hal yang belum diuji ada di [checklist_mvp.md](checklist_mvp.md), ba
 - 10 kg per penghuni per bulan kalender (Asia/Jakarta), dihitung dari waktu pengajuan. Semua pengajuan bulan itu dihitung.
 - Berat harus lebih dari nol, maksimal dua desimal (koma atau titik), dan tidak boleh melebihi sisa kuota.
 - Status hanya maju satu tahap: `diterima → diproses → selesai → diambil`, dan hanya oleh admin.
+- Saat status menjadi Selesai, server membuat kode pengambilan 6 karakter yang hanya dikirim ke penghuni pemilik. Admin memindai QR-nya (atau mengetik kodenya) untuk menandai Sudah diambil. Kode hanya bisa dipakai sekali.
 
 ## Tes
 

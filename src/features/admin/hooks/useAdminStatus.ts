@@ -27,6 +27,11 @@ function statusSyncFor(store: DemoStore, user: User) {
   return engine;
 }
 
+/** Status changes this admin made offline that have not reached the server yet (0 in demo mode). */
+export function pendingStatusChanges(userId: string) {
+  return engines.get(userId)?.engine.getSnapshot().pending.length ?? 0;
+}
+
 export function useAdminStatus(orderId: string | null = null) {
   const { store, user } = useAuth();
   const feature = useMemo(() => {

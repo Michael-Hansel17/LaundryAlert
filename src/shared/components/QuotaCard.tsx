@@ -18,6 +18,6 @@ export function QuotaCard({ quota }: { quota: QuotaInfo }) {
 const styles = StyleSheet.create({
   card: { backgroundColor: theme.colors.primarySoft },
   value: { fontSize: theme.fontSize.display, fontWeight: '700', color: theme.colors.primary },
-  track: { height: 8, backgroundColor: '#CEDBFC', borderRadius: 4, overflow: 'hidden' },
+  track: { height: 8, backgroundColor: theme.colors.quotaTrack, borderRadius: 4, overflow: 'hidden' },
   progress: { height: 8, backgroundColor: theme.colors.primary },
 });

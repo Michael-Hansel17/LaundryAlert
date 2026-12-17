@@ -59,6 +59,20 @@ export class ApiAdminRepository implements AdminRepository {
       return this.sync.enqueue(input);
     }
   }
+  async confirmPickup(code: string, signal: AbortSignal) {
+    this.assertSession(signal);
+    let order;
+    try {
+      order = await this.gateway.confirmPickup(code, signal);
+    } catch (error) {
+      // The code must be checked by the server, so a pickup is never queued offline.
+      if (isOfflineError(error)) throw new Error('Tidak ada koneksi ke server. Pengambilan lewat QR perlu online: sambungkan lagi lalu pindai ulang.');
+      throw error;
+    }
+    this.assertSession();
+    await this.store.upsertRemoteOrder(order);
+    return order;
+  }
   isPending(orderId: string) { return this.sync?.hasPending(orderId) ?? false; }
   subscribe(listener: Parameters<AdminRepository['subscribe']>[0]) {
     return this.store.subscribe(() => {

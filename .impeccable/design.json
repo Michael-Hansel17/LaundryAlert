@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T17:17:42.507Z",
+  "title": "Design System: LaundryAlert",
+  "extensions": {
+    "colorMeta": {
+      "detergent-blue": {
+        "role": "primary",
+        "displayName": "Biru Deterjen",
+        "canonical": "#2458CE",
+        "tonalRamp": [
+          "oklch(15% 0.032 263.2)",
+          "oklch(26% 0.102 263.2)",
+          "oklch(37% 0.172 263.2)",
+          "oklch(48% 0.191 263.2)",
+          "oklch(60% 0.191 263.2)",
+          "oklch(72% 0.179 263.2)",
+          "oklch(84% 0.102 263.2)",
+          "oklch(95% 0.032 263.2)"
+        ]
+      },
+      "detergent-blue-soft": {
+        "role": "primary",
+        "displayName": "Biru Deterjen Lembut",
+        "canonical": "#EAF0FF",
+        "tonalRamp": [
+          "oklch(15% 0.004 268.4)",
+          "oklch(26% 0.011 268.4)",
+          "oklch(37% 0.019 268.4)",
+          "oklch(48% 0.021 268.4)",
+          "oklch(60% 0.021 268.4)",
+          "oklch(72% 0.02 268.4)",
+          "oklch(84% 0.011 268.4)",
+          "oklch(95% 0.004 268.4)"
+        ]
+      },
+      "quota-track": {
+        "role": "primary",
+        "displayName": "Jalur Kuota",
+        "canonical": "#CEDBFC",
+        "tonalRamp": [
+          "oklch(15% 0.008 268.4)",
+          "oklch(26% 0.025 268.4)",
+          "oklch(37% 0.043 268.4)",
+          "oklch(48% 0.048 268.4)",
+          "oklch(60% 0.048 268.4)",
+          "oklch(72% 0.044 268.4)",
+          "oklch(84% 0.025 268.4)",
+          "oklch(95% 0.008 268.4)"
+        ]
+      },
+      "board-background": {
+        "role": "neutral",
+        "displayName": "Latar Papan",
+        "canonical": "#F4F6FA",
+        "tonalRamp": [
+          "oklch(15% 0.002 264.5)",
+          "oklch(26% 0.005 264.5)",
+          "oklch(37% 0.009 264.5)",
+          "oklch(48% 0.01 264.5)",
+          "oklch(60% 0.01 264.5)",
+          "oklch(72% 0.009 264.5)",
+          "oklch(84% 0.005 264.5)",
+          "oklch(95% 0.002 264.5)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Permukaan",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.002 250)",
+          "oklch(26% 0.005 250)",
+          "oklch(37% 0.009 250)",
+          "oklch(48% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(72% 0.009 250)",
+          "oklch(84% 0.005 250)",
+          "oklch(95% 0.002 250)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#19253B",
+        "tonalRamp": [
+          "oklch(15% 0.007 261.9)",
+          "oklch(26% 0.024 261.9)",
+          "oklch(37% 0.04 261.9)",
+          "oklch(48% 0.045 261.9)",
+          "oklch(60% 0.045 261.9)",
+          "oklch(72% 0.042 261.9)",
+          "oklch(84% 0.024 261.9)",
+          "oklch(95% 0.007 261.9)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Tinta Redup",
+        "canonical": "#56657B",
+        "tonalRamp": [
+          "oklch(15% 0.007 257.9)",
+          "oklch(26% 0.021 257.9)",
+          "oklch(37% 0.036 257.9)",
+          "oklch(48% 0.04 257.9)",
+          "oklch(60% 0.04 257.9)",
+          "oklch(72% 0.037 257.9)",
+          "oklch(84% 0.021 257.9)",
+          "oklch(95% 0.007 257.9)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Garis Rambut",
+        "canonical": "#DCE3EF",
+        "tonalRamp": [
+          "oklch(15% 0.003 261.3)",
+          "oklch(26% 0.01 261.3)",
+          "oklch(37% 0.016 261.3)",
+          "oklch(48% 0.018 261.3)",
+          "oklch(60% 0.018 261.3)",
+          "oklch(72% 0.017 261.3)",
+          "oklch(84% 0.01 261.3)",
+          "oklch(95% 0.003 261.3)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Bahaya",
+        "canonical": "#B42318",
+        "tonalRamp": [
+          "oklch(15% 0.03 29.5)",
+          "oklch(26% 0.097 29.5)",
+          "oklch(37% 0.164 29.5)",
+          "oklch(48% 0.182 29.5)",
+          "oklch(60% 0.182 29.5)",
+          "oklch(72% 0.17 29.5)",
+          "oklch(84% 0.097 29.5)",
+          "oklch(95% 0.03 29.5)"
+        ]
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "Bahaya Lembut",
+        "canonical": "#FFF0ED",
+        "tonalRamp": [
+          "oklch(15% 0.003 31.1)",
+          "oklch(26% 0.009 31.1)",
+          "oklch(37% 0.015 31.1)",
+          "oklch(48% 0.017 31.1)",
+          "oklch(60% 0.017 31.1)",
+          "oklch(72% 0.016 31.1)",
+          "oklch(84% 0.009 31.1)",
+          "oklch(95% 0.003 31.1)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Sukses",
+        "canonical": "#167247",
+        "tonalRamp": [
+          "oklch(15% 0.018 157.2)",
+          "oklch(26% 0.057 157.2)",
+          "oklch(37% 0.097 157.2)",
+          "oklch(48% 0.108 157.2)",
+          "oklch(60% 0.108 157.2)",
+          "oklch(72% 0.101 157.2)",
+          "oklch(84% 0.057 157.2)",
+          "oklch(95% 0.018 157.2)"
+        ]
+      },
+      "status-diterima-bg": {
+        "role": "status",
+        "displayName": "Diterima (latar)",
+        "canonical": "#EAF0FF",
+        "tonalRamp": [
+          "oklch(15% 0.004 268.4)",
+          "oklch(26% 0.011 268.4)",
+          "oklch(37% 0.019 268.4)",
+          "oklch(48% 0.021 268.4)",
+          "oklch(60% 0.021 268.4)",
+          "oklch(72% 0.02 268.4)",
+          "oklch(84% 0.011 268.4)",
+          "oklch(95% 0.004 268.4)"
+        ]
+      },
+      "status-diterima-fg": {
+        "role": "status",
+        "displayName": "Diterima (teks)",
+        "canonical": "#2458CE",
+        "tonalRamp": [
+          "oklch(15% 0.032 263.2)",
+          "oklch(26% 0.102 263.2)",
+          "oklch(37% 0.172 263.2)",
+          "oklch(48% 0.191 263.2)",
+          "oklch(60% 0.191 263.2)",
+          "oklch(72% 0.179 263.2)",
+          "oklch(84% 0.102 263.2)",
+          "oklch(95% 0.032 263.2)"
+        ]
+      },
+      "status-diproses-bg": {
+        "role": "status",
+        "displayName": "Diproses (latar)",
+        "canonical": "#FFF3D6",
+        "tonalRamp": [
+          "oklch(15% 0.007 88.2)",
+          "oklch(26% 0.021 88.2)",
+          "oklch(37% 0.036 88.2)",
+          "oklch(48% 0.04 88.2)",
+          "oklch(60% 0.04 88.2)",
+          "oklch(72% 0.037 88.2)",
+          "oklch(84% 0.021 88.2)",
+          "oklch(95% 0.007 88.2)"
+        ]
+      },
+      "status-diproses-fg": {
+        "role": "status",
+        "displayName": "Diproses (teks)",
+        "canonical": "#805000",
+        "tonalRamp": [
+          "oklch(15% 0.017 70.2)",
+          "oklch(26% 0.055 70.2)",
+          "oklch(37% 0.092 70.2)",
+          "oklch(48% 0.103 70.2)",
+          "oklch(60% 0.103 70.2)",
+          "oklch(72% 0.096 70.2)",
+          "oklch(84% 0.055 70.2)",
+          "oklch(95% 0.017 70.2)"
+        ]
+      },
+      "status-selesai-bg": {
+        "role": "status",
+        "displayName": "Selesai (latar)",
+        "canonical": "#E0F5EA",
+        "tonalRamp": [
+          "oklch(15% 0.004 163.2)",
+          "oklch(26% 0.014 163.2)",
+          "oklch(37% 0.024 163.2)",
+          "oklch(48% 0.026 163.2)",
+          "oklch(60% 0.026 163.2)",
+          "oklch(72% 0.025 163.2)",
+          "oklch(84% 0.014 163.2)",
+          "oklch(95% 0.004 163.2)"
+        ]
+      },
+      "status-selesai-fg": {
+        "role": "status",
+        "displayName": "Selesai (teks)",
+        "canonical": "#167247",
+        "tonalRamp": [
+          "oklch(15% 0.018 157.2)",
+          "oklch(26% 0.057 157.2)",
+          "oklch(37% 0.097 157.2)",
+          "oklch(48% 0.108 157.2)",
+          "oklch(60% 0.108 157.2)",
+          "oklch(72% 0.101 157.2)",
+          "oklch(84% 0.057 157.2)",
+          "oklch(95% 0.018 157.2)"
+        ]
+      },
+      "status-diambil-bg": {
+        "role": "status",
+        "displayName": "Diambil (latar)",
+        "canonical": "#EDF0F5",
+        "tonalRamp": [
+          "oklch(15% 0.002 260.7)",
+          "oklch(26% 0.005 260.7)",
+          "oklch(37% 0.009 260.7)",
+          "oklch(48% 0.01 260.7)",
+          "oklch(60% 0.01 260.7)",
+          "oklch(72% 0.009 260.7)",
+          "oklch(84% 0.005 260.7)",
+          "oklch(95% 0.002 260.7)"
+        ]
+      },
+      "status-diambil-fg": {
+        "role": "status",
+        "displayName": "Diambil (teks)",
+        "canonical": "#56657B",
+        "tonalRamp": [
+          "oklch(15% 0.007 257.9)",
+          "oklch(26% 0.021 257.9)",
+          "oklch(37% 0.036 257.9)",
+          "oklch(48% 0.04 257.9)",
+          "oklch(60% 0.04 257.9)",
+          "oklch(72% 0.037 257.9)",
+          "oklch(84% 0.021 257.9)",
+          "oklch(95% 0.007 257.9)"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Tirai",
+        "canonical": "rgba(25, 37, 59, 0.5)",
+        "tonalRamp": [
+          "oklch(15% 0.007 261.9)",
+          "oklch(26% 0.024 261.9)",
+          "oklch(37% 0.04 261.9)",
+          "oklch(48% 0.045 261.9)",
+          "oklch(60% 0.045 261.9)",
+          "oklch(72% 0.042 261.9)",
+          "oklch(84% 0.024 261.9)",
+          "oklch(95% 0.007 261.9)"
+        ]
+      },
+      "success-soft": {
+        "role": "semantic",
+        "displayName": "Sukses Lembut",
+        "canonical": "#E0F5EA",
+        "tonalRamp": [
+          "oklch(15% 0.004 163.2)",
+          "oklch(26% 0.014 163.2)",
+          "oklch(37% 0.024 163.2)",
+          "oklch(48% 0.026 163.2)",
+          "oklch(60% 0.026 163.2)",
+          "oklch(72% 0.025 163.2)",
+          "oklch(84% 0.014 163.2)",
+          "oklch(95% 0.004 163.2)"
+        ]
+      },
+      "success-line": {
+        "role": "semantic",
+        "displayName": "Garis Sukses",
+        "canonical": "#B5DFC7",
+        "tonalRamp": [
+          "oklch(15% 0.004 163.2)",
+          "oklch(26% 0.014 163.2)",
+          "oklch(37% 0.024 163.2)",
+          "oklch(48% 0.026 163.2)",
+          "oklch(60% 0.026 163.2)",
+          "oklch(72% 0.025 163.2)",
+          "oklch(84% 0.014 163.2)",
+          "oklch(95% 0.004 163.2)"
+        ]
+      },
+      "caution": {
+        "role": "semantic",
+        "displayName": "Waspada",
+        "canonical": "#805000",
+        "tonalRamp": [
+          "oklch(15% 0.017 70.2)",
+          "oklch(26% 0.055 70.2)",
+          "oklch(37% 0.092 70.2)",
+          "oklch(48% 0.103 70.2)",
+          "oklch(60% 0.103 70.2)",
+          "oklch(72% 0.096 70.2)",
+          "oklch(84% 0.055 70.2)",
+          "oklch(95% 0.017 70.2)"
+        ]
+      },
+      "caution-soft": {
+        "role": "semantic",
+        "displayName": "Waspada Lembut",
+        "canonical": "#FFF3D6",
+        "tonalRamp": [
+          "oklch(15% 0.007 88.2)",
+          "oklch(26% 0.021 88.2)",
+          "oklch(37% 0.036 88.2)",
+          "oklch(48% 0.04 88.2)",
+          "oklch(60% 0.04 88.2)",
+          "oklch(72% 0.037 88.2)",
+          "oklch(84% 0.021 88.2)",
+          "oklch(95% 0.007 88.2)"
+        ]
+      },
+      "neutral-soft": {
+        "role": "neutral",
+        "displayName": "Abu Lembut",
+        "canonical": "#EDF0F5",
+        "tonalRamp": [
+          "oklch(15% 0.002 260.7)",
+          "oklch(26% 0.005 260.7)",
+          "oklch(37% 0.009 260.7)",
+          "oklch(48% 0.01 260.7)",
+          "oklch(60% 0.01 260.7)",
+          "oklch(72% 0.009 260.7)",
+          "oklch(84% 0.005 260.7)",
+          "oklch(95% 0.002 260.7)"
+        ]
+      },
+      "inverse": {
+        "role": "neutral",
+        "displayName": "Tinta Terbalik",
+        "canonical": "#19253B",
+        "tonalRamp": [
+          "oklch(15% 0.007 261.9)",
+          "oklch(26% 0.024 261.9)",
+          "oklch(37% 0.04 261.9)",
+          "oklch(48% 0.045 261.9)",
+          "oklch(60% 0.045 261.9)",
+          "oklch(72% 0.042 261.9)",
+          "oklch(84% 0.024 261.9)",
+          "oklch(95% 0.007 261.9)"
+        ]
+      },
+      "on-inverse": {
+        "role": "neutral",
+        "displayName": "Di atas Tinta",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.002 250)",
+          "oklch(26% 0.005 250)",
+          "oklch(37% 0.009 250)",
+          "oklch(48% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(72% 0.009 250)",
+          "oklch(84% 0.005 250)",
+          "oklch(95% 0.002 250)"
+        ]
+      },
+      "on-inverse-action": {
+        "role": "primary",
+        "displayName": "Aksi di atas Tinta",
+        "canonical": "#A9C2FF",
+        "tonalRamp": [
+          "oklch(15% 0.032 263.2)",
+          "oklch(26% 0.102 263.2)",
+          "oklch(37% 0.172 263.2)",
+          "oklch(48% 0.191 263.2)",
+          "oklch(60% 0.191 263.2)",
+          "oklch(72% 0.179 263.2)",
+          "oklch(84% 0.102 263.2)",
+          "oklch(95% 0.032 263.2)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hanya angka sisa kuota di kartu kuota."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Judul layar dan berat cucian di detail laundry (ui.title)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Judul kartu dan bagian, berat di kartu laundry (ui.subtitle)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Teks isi, nama dan kamar, catatan, pesan status (ui.body)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Teks tombol dan label di atas input."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tanggal, ID, keterangan, petunjuk (ui.muted); badge status pada 700."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "<360px"
+      },
+      {
+        "name": "wide",
+        "value": "768px"
+      },
+      {
+        "name": "content-max",
+        "value": "880px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Aksi utama satu per area keputusan: Masuk, + Ajukan laundry, Kirim pengajuan.",
+      "html": "<button class=\"ds-btn-primary\">Kirim pengajuan</button>",
+      "css": ".ds-btn-primary { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 10px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; transition: opacity 0.1s; width: 100%; background: #2458CE; color: #FFFFFF; border: none; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:active, .ds-btn-primary:disabled { opacity: 0.55; } .ds-btn-primary:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Aksi pendamping: Masuk demo admin, Edit pengajuan, Lihat semua riwayat.",
+      "html": "<button class=\"ds-btn-secondary\">Edit pengajuan</button>",
+      "css": ".ds-btn-secondary { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 10px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; transition: opacity 0.1s; width: 100%; background: #EAF0FF; color: #2458CE; border: 1px solid #DCE3EF; } .ds-btn-secondary:hover { opacity: 0.9; } .ds-btn-secondary:active, .ds-btn-secondary:disabled { opacity: 0.55; } .ds-btn-secondary:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Aksi ringan atau berisiko rendah: Daftar, Hapus pengajuan, Log, Keluar.",
+      "html": "<button class=\"ds-btn-ghost\">Hapus pengajuan</button>",
+      "css": ".ds-btn-ghost { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 10px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; transition: opacity 0.1s; width: 100%; background: transparent; color: #2458CE; border: none; } .ds-btn-ghost:hover { opacity: 0.8; } .ds-btn-ghost:active, .ds-btn-ghost:disabled { opacity: 0.55; } .ds-btn-ghost:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label di atas, kolom bergaris tepi tipis, petunjuk opsional di bawah.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-input\" placeholder=\"nama@contoh.com\"><span class=\"ds-field-hint\">Gunakan email yang terdaftar.</span></label>",
+      "css": ".ds-field { font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; } .ds-field-label { font-size: 16px; font-weight: 600; color: #19253B; line-height: 24px; } .ds-input { font-family: Roboto, system-ui, sans-serif; min-height: 50px; padding: 12px; background: #FFFFFF; border: 1px solid #DCE3EF; border-radius: 10px; font-size: 16px; color: #19253B; } .ds-input::placeholder { color: #56657B; } .ds-input:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; } .ds-field-hint { font-size: 13px; line-height: 20px; color: #56657B; }"
+    },
+    {
+      "name": "Laundry Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Kartu pesanan penghuni yang bisa diketuk: berat + badge, tanggal, ID dan Lihat detail. Admin memakai Queue Card.",
+      "html": "<button class=\"ds-card\"><span class=\"ds-card-row\"><span class=\"ds-card-title\">2 kg</span><span class=\"ds-badge ds-badge-diproses\">Diproses</span></span><span class=\"ds-card-meta\">10 Des 2026, 22.00</span><span class=\"ds-card-row\"><span class=\"ds-card-meta\">LA-1001</span><span class=\"ds-card-link\">Lihat detail ›</span></span></button>",
+      "css": ".ds-card { font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; width: 100%; text-align: left; padding: 16px; background: #FFFFFF; border: 1px solid #DCE3EF; border-radius: 16px; cursor: pointer; } .ds-card:active { opacity: 0.7; } .ds-card:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; } .ds-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-card-title { font-size: 19px; font-weight: 700; color: #19253B; } .ds-card-meta { font-size: 13px; line-height: 20px; color: #56657B; } .ds-card-link { font-size: 13px; font-weight: 600; color: #2458CE; } .ds-badge { font-size: 13px; font-weight: 700; padding: 4px 8px; border-radius: 10px; } .ds-badge-diproses { background: #FFF3D6; color: #805000; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge-diterima",
+      "description": "Empat tahap laundry, masing-masing dengan pasangan warna sendiri.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-sb ds-sb-diterima\">Diterima</span><span class=\"ds-sb ds-sb-diproses\">Diproses</span><span class=\"ds-sb ds-sb-selesai\">Selesai</span><span class=\"ds-sb ds-sb-diambil\">Sudah diambil</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; } .ds-sb { font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-weight: 700; padding: 4px 8px; border-radius: 10px; } .ds-sb-diterima { background: #EAF0FF; color: #2458CE; } .ds-sb-diproses { background: #FFF3D6; color: #805000; } .ds-sb-selesai { background: #E0F5EA; color: #167247; } .ds-sb-diambil { background: #EDF0F5; color: #56657B; }"
+    },
+    {
+      "name": "Quota Card",
+      "kind": "custom",
+      "refersTo": "card-quota",
+      "description": "Kartu signature Beranda: sisa kuota sebagai angka terbesar di aplikasi.",
+      "html": "<div class=\"ds-quota\"><span class=\"ds-quota-label\">SISA KUOTA · Desember 2026 · WIB</span><span class=\"ds-quota-value\">8 kg</span><div class=\"ds-quota-track\"><div class=\"ds-quota-fill\"></div></div><span class=\"ds-quota-label\">Terpakai 2 kg dari 10 kg bulan ini.</span></div>",
+      "css": ".ds-quota { font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #EAF0FF; border: 1px solid #DCE3EF; border-radius: 16px; } .ds-quota-label { font-size: 13px; line-height: 20px; color: #56657B; } .ds-quota-value { font-size: 32px; font-weight: 700; color: #2458CE; } .ds-quota-track { height: 8px; background: #CEDBFC; border-radius: 4px; overflow: hidden; } .ds-quota-fill { height: 8px; width: 20%; background: #2458CE; }"
+    },
+    {
+      "name": "Resident Tab Bar",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "Tab bawah penghuni: Beranda dan Riwayat, glyph teks, biru saat aktif.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" href=\"#\"><span class=\"ds-tab-icon\">⌂</span>Beranda</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-tab-icon\">≡</span>Riwayat</a></nav>",
+      "css": ".ds-tabs { font-family: Roboto, system-ui, sans-serif; display: flex; height: 72px; background: #FFFFFF; border-top: 1px solid #DCE3EF; } .ds-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 18px; color: #56657B; text-decoration: none; } .ds-tab-icon { font-size: 24px; line-height: 24px; } .ds-tab-active { color: #2458CE; } .ds-tab:hover { color: #2458CE; } .ds-tab:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirm Dialog",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Kartu konfirmasi di tengah layar di atas tirai, untuk konfirmasi di luar alur status admin (saat ini: Keluar dengan perubahan offline tertunda).",
+      "html": "<div class=\"ds-scrim\"><div class=\"ds-dialog\" role=\"dialog\" aria-modal=\"true\"><h2 class=\"ds-dialog-title\">Keluar sekarang?</h2><p class=\"ds-dialog-body\">2 perubahan status belum terkirim ke server.</p><button class=\"ds-dialog-confirm\">Keluar</button><button class=\"ds-dialog-cancel\">Tetap masuk</button></div></div>",
+      "css": ".ds-scrim { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(25, 37, 59, 0.5); } .ds-dialog { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 480px; padding: 16px; background: #FFFFFF; border: 1px solid #DCE3EF; border-radius: 16px; } .ds-dialog-title { margin: 0; font-size: 19px; font-weight: 700; color: #19253B; } .ds-dialog-body { margin: 0; font-size: 16px; line-height: 24px; color: #19253B; } .ds-dialog-confirm, .ds-dialog-cancel { font-family: Roboto, system-ui, sans-serif; min-height: 48px; padding: 12px 16px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; border: none; } .ds-dialog-confirm { background: #2458CE; color: #FFFFFF; } .ds-dialog-cancel { background: transparent; color: #2458CE; margin-top: -8px; } .ds-dialog-confirm:active, .ds-dialog-cancel:active { opacity: 0.55; } .ds-dialog-confirm:focus-visible, .ds-dialog-cancel:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Queue Filter Chip",
+      "kind": "chip",
+      "refersTo": "button",
+      "description": "Chip filter antrean admin: pil setinggi 40 (target 48), border hairline di atas putih; terpilih = latar Tinta, label putih, jumlah di lencana putih. Label + jumlah, tanpa ikon.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Aktif <span class=\"ds-chip-count\">3</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Diterima <span class=\"ds-chip-count\">1</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Sudah diambil <span class=\"ds-chip-count\">1</span></button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; overflow-x: auto; } .ds-chip { font-family: Roboto, system-ui, sans-serif; height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid #DCE3EF; background: #FFFFFF; color: #19253B; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; } .ds-chip-count { font-size: 13px; font-weight: 700; color: #56657B; } .ds-chip[aria-pressed=\"true\"] { border-color: #19253B; background: #19253B; color: #FFFFFF; } .ds-chip[aria-pressed=\"true\"] .ds-chip-count { color: #19253B; background: #FFFFFF; border-radius: 10px; min-width: 20px; padding: 0 6px; text-align: center; } .ds-chip:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; } .ds-chip:active { opacity: 0.7; }"
+    },
+    {
+      "name": "Queue Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Satu kantong di Antrean admin. Kiri (ketuk ke detail): nama 17/700, \"Kamar · berat\", badge + tanggal singkat. Kanan: satu tombol tonal 48×120 berisi kata kerja (Proses, Selesaikan, Serahkan). Menyimpan: garis tepi biru dan \"Menyimpan...\"; gagal: garis tepi merah, ui.error, \"Coba lagi\".",
+      "html": "<div class=\"ds-qcard\"><button class=\"ds-qcard-info\"><span class=\"ds-qcard-name\">Bima Pratama</span><span class=\"ds-qcard-meta\">Kamar B-103 · 3 kg</span><span class=\"ds-qcard-tags\"><span class=\"ds-badge ds-badge-diproses\">Diproses</span><span class=\"ds-qcard-date\">17 Des, 23.14</span></span></button><button class=\"ds-qcard-action\">Selesaikan</button></div>",
+      "css": ".ds-qcard { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; gap: 12px; padding: 16px; background: #FFFFFF; border: 1px solid #DCE3EF; border-radius: 16px; } .ds-qcard-info { font-family: Roboto, system-ui, sans-serif; flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: none; padding: 0; cursor: pointer; } .ds-qcard-info:active { opacity: 0.7; } .ds-qcard-name { font-size: 17px; line-height: 24px; font-weight: 700; color: #19253B; } .ds-qcard-meta { font-size: 15px; line-height: 21px; color: #56657B; } .ds-qcard-tags { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .ds-qcard-date { font-size: 13px; color: #56657B; } .ds-badge { font-size: 13px; font-weight: 700; padding: 4px 8px; border-radius: 10px; } .ds-badge-diproses { background: #FFF3D6; color: #805000; } .ds-qcard-action { font-family: Roboto, system-ui, sans-serif; min-height: 48px; min-width: 120px; padding: 0 16px; border: none; border-radius: 10px; background: #EAF0FF; color: #2458CE; font-size: 16px; font-weight: 700; cursor: pointer; } .ds-qcard-action:active { opacity: 0.55; } .ds-qcard-action:focus-visible, .ds-qcard-info:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Snackbar",
+      "kind": "custom",
+      "refersTo": "snackbar",
+      "description": "Strip Tinta di atas Bottom Bar admin: jeda Urungkan (\"B-102 ditandai Diproses\" + Urungkan) atau hasil simpan antrean selama 4 detik. Paling banyak satu aksi.",
+      "html": "<div class=\"ds-snack\" role=\"status\"><span class=\"ds-snack-text\">B-102 ditandai <b>Diproses</b></span><button class=\"ds-snack-action\">Urungkan</button></div>",
+      "css": ".ds-snack { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: center; gap: 12px; min-height: 52px; max-width: 560px; padding: 0 4px 0 16px; border-radius: 10px; background: #19253B; } .ds-snack-text { flex: 1; padding: 12px 0; font-size: 15px; line-height: 21px; color: #FFFFFF; } .ds-snack-action { font-family: Roboto, system-ui, sans-serif; min-height: 48px; padding: 0 12px; border: none; background: none; color: #A9C2FF; font-size: 15px; font-weight: 700; cursor: pointer; } .ds-snack-action:active { opacity: 0.55; } .ds-snack-action:focus-visible { outline: 2px solid #A9C2FF; outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirm Sheet",
+      "kind": "custom",
+      "refersTo": "confirm-sheet",
+      "description": "Konfirmasi Tandai Selesai dan Tandai Sudah diambil di admin: sheet dari bawah di atas tirai, dengan ringkasan pesanan, catatan Waspada \"tidak bisa dikembalikan\", tombol \"Ya, tandai …\", opsi \"Pindai QR penghuni saja\", dan Batal.",
+      "html": "<div class=\"ds-sheet-scrim\"><div class=\"ds-sheet\" role=\"dialog\" aria-modal=\"true\"><div class=\"ds-sheet-handle\"></div><h2 class=\"ds-sheet-title\">Tandai sudah diambil?</h2><div class=\"ds-sheet-order\"><span class=\"ds-sheet-room\">B-103</span><span><b>Bima Pratama · Kamar B-103</b><br><small>3 kg · LA-1003</small></span></div><p class=\"ds-sheet-caution\">Pastikan cucian sudah diserahkan. Status ini <b>tidak bisa dikembalikan</b>.</p><button class=\"ds-sheet-confirm\">Ya, tandai sudah diambil</button><button class=\"ds-sheet-qr\">Pindai QR penghuni saja</button><button class=\"ds-sheet-cancel\">Batal</button></div></div>",
+      "css": ".ds-sheet-scrim { font-family: Roboto, system-ui, sans-serif; display: flex; align-items: flex-end; justify-content: center; min-height: 420px; background: rgba(25, 37, 59, 0.5); } .ds-sheet { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 560px; padding: 12px 16px 24px; background: #FFFFFF; border-radius: 24px 24px 0 0; } .ds-sheet-handle { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #DCE3EF; } .ds-sheet-title { margin: 0; font-size: 22px; font-weight: 700; color: #19253B; } .ds-sheet-order { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #DCE3EF; border-radius: 16px; color: #19253B; } .ds-sheet-order small { font-size: 13px; color: #56657B; } .ds-sheet-room { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: #EDF0F5; font-size: 13px; font-weight: 700; } .ds-sheet-caution { margin: 0; padding: 12px; border-radius: 10px; background: #FFF3D6; color: #805000; font-size: 15px; line-height: 22px; } .ds-sheet-confirm, .ds-sheet-qr, .ds-sheet-cancel { font-family: Roboto, system-ui, sans-serif; min-height: 48px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; border: none; } .ds-sheet-confirm { background: #2458CE; color: #FFFFFF; } .ds-sheet-qr { background: #EAF0FF; color: #2458CE; border: 1px solid #DCE3EF; } .ds-sheet-cancel { background: transparent; color: #19253B; } .ds-sheet button:active { opacity: 0.55; } .ds-sheet button:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Bottom Bar",
+      "kind": "custom",
+      "refersTo": "surface",
+      "description": "Strip putih bergaris atas hairline yang menempel di bawah layar admin dan memuat satu aksi utama: \"Pindai QR pengambilan\" di Antrean, \"Tahap berikutnya\" + tombol Tandai (dan tombol ikon QR untuk Sudah diambil) di Detail laundry.",
+      "html": "<div class=\"ds-bar\"><p class=\"ds-bar-next\">Tahap berikutnya: <b>Sudah diambil</b></p><div class=\"ds-bar-row\"><button class=\"ds-bar-icon\" aria-label=\"Pindai QR penghuni\">QR</button><button class=\"ds-bar-primary\">Tandai Sudah diambil</button></div></div>",
+      "css": ".ds-bar { font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #DCE3EF; } .ds-bar-next { margin: 0; font-size: 14px; color: #56657B; } .ds-bar-next b { color: #19253B; } .ds-bar-row { display: flex; gap: 8px; } .ds-bar-icon { font-family: Roboto, system-ui, sans-serif; width: 48px; height: 48px; border: none; border-radius: 10px; background: #EAF0FF; color: #2458CE; font-weight: 700; cursor: pointer; } .ds-bar-primary { font-family: Roboto, system-ui, sans-serif; flex: 1; min-height: 48px; border: none; border-radius: 10px; background: #2458CE; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer; } .ds-bar button:active { opacity: 0.55; } .ds-bar button:focus-visible { outline: 2px solid #2458CE; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Papan Status Kos",
+    "overview": "LaundryAlert dirancang seperti papan pengumuman yang rapi di lobi kos: penghuni melirik, langsung tahu status cuciannya dan sisa kuotanya, lalu pergi. Tidak ada yang perlu ditafsirkan dan tidak ada hiasan yang bersaing dengan informasi. Setiap layar adalah tumpukan kartu putih di atas latar abu kebiruan yang sangat terang, dan hanya dua hal yang boleh berteriak: warna status dan angka sisa kuota.\n\nIni aplikasi kerja (mode Operate) untuk Android, dibangun dengan Expo/React Native. Kepadatannya sedang: satu kolom, jarak lega 12–24, target sentuh besar karena dipakai sambil berdiri atau berjalan. Karakter komponennya tenang dan jelas: datar, bergaris tepi tipis, tanpa bayangan dan tanpa animasi dekoratif. Seluruh teks di layar berbahasa Indonesia.\n\nPenghuni didahulukan. Layar admin memakai token, kartu, badge, dan tombol yang sama dengan penghuni. Yang berbeda hanya tata letaknya, karena petugas bekerja di meja serah terima dengan satu tangan: header antrean sendiri, kartu antrean yang lebih ringkas, aksi utama yang menempel di bawah layar, dan konfirmasi berupa sheet dari bawah. Itu pola kerja, bukan gaya \"dasbor\" yang terpisah.",
+    "keyCharacteristics": [
+      "Satu aksen saja, Biru Deterjen, untuk aksi dan kuota.",
+      "Datar sepenuhnya: kedalaman dari garis tepi 1px dan latar tonal, bukan bayangan.",
+      "Warna non-biru hanya berarti sesuatu: status laundry, kesalahan, atau keberhasilan.",
+      "Sisa kuota adalah angka terbesar di aplikasi.",
+      "Font sistem dengan hierarki tebal-tipis yang sederhana."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Biru Deterjen hanya untuk hal yang bisa diketuk dan untuk kuota. Teks biasa, judul, dan dekorasi tidak pernah biru, dengan dua pengecualian: judul merek di layar login, dan tahap berikutnya di Progress Timeline admin (cincin dan labelnya biru karena tahap itulah yang dijalankan tombol aksi di bawah layar).",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Owns Color Rule",
+        "body": "Selain biru, warna hanya boleh muncul bila membawa makna: tahap status, kesalahan, atau keberhasilan. Tidak ada warna dekoratif.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quota Speaks Loudest Rule",
+        "body": "Ukuran Display (32/700) hanya untuk sisa kuota. Tidak ada angka atau judul lain yang boleh menyainginya.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "Tidak ada bayangan, termasuk saat ditekan atau sebagai sorotan. Kalau sebuah elemen perlu dibedakan, ubah latarnya ke tingkat tonal atau beri garis tepi, jangan diangkat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do ambil warna, jarak, ukuran huruf, dan sudut dari `theme` dan gaya `ui` di `src/shared/theme/theme.ts`.",
+      "Do jaga setiap target sentuh minimal 48 tinggi (tombol 48, input 50).",
+      "Do bangun keadaan baru (memuat, gagal, kosong, offline) dengan pola State Cards: kartu, judul, penjelasan, lalu satu aksi.",
+      "Do tampilkan kesalahan sebagai blok `ui.error` dengan `accessibilityRole=\"alert\"`, dan status yang tidak darurat dengan live region `polite`.",
+      "Do gunakan pasangan token Status setiap kali tahap laundry ditampilkan.",
+      "Do tulis semua teks layar dalam bahasa Indonesia.",
+      "Do beri jeda Urungkan lewat Snackbar untuk aksi satu-ketuk di daftar yang bisa digulir, dan simpan konfirmasi untuk aksi yang memberi tahu penghuni atau menutup pesanan.",
+      "Do minta konfirmasi lewat Confirm Sheet (alur status admin) atau Confirm Dialog (lainnya) sebelum perubahan yang tidak bisa dibatalkan dan berdampak ke penghuni. Tawarkan hanya aksi yang valid, jangan pilihan yang ditolak setelah disimpan.",
+      "Do taruh satu aksi utama layar admin di Bottom Bar, dan beri tombol aksi kartu antrean satu kata kerja (Proses, Selesaikan, Serahkan)."
+    ],
+    "donts": [
+      "Don't tambahkan bayangan atau `elevation` pada elemen apa pun (The Flat Board Rule).",
+      "Don't tulis hex baru langsung di komponen. Tambahkan dulu sebagai token.",
+      "Don't pakai biru untuk menandai status selain Diterima, atau untuk teks yang tidak bisa diketuk.",
+      "Don't pakai ukuran 32/700 untuk apa pun selain sisa kuota.",
+      "Don't beri layar admin gaya visual sendiri. Admin memakai token, kartu, tombol, dan badge yang sama dengan penghuni; yang boleh berbeda hanya pola tata letak yang tercatat di sini (header antrean, Queue Card, Bottom Bar, Snackbar, Confirm Sheet).",
+      "Don't pakai Tinta sebagai latar selain untuk Snackbar dan chip filter terpilih.",
+      "Don't pasang label kecil (kicker) di atas judul layar.",
+      "Don't tampilkan perkiraan waktu selesai di mana pun, termasuk di Progress List."
+    ]
+  }
+}

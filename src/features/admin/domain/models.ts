@@ -1,3 +1,4 @@
 import type { LaundryStatus } from '../../laundry/domain/models';
 
-export type AdminQueueFilter = 'semua' | LaundryStatus;
+// 'aktif' = everything staff still have to handle (not yet `diambil`); the queue opens on it.
+export type AdminQueueFilter = 'aktif' | 'semua' | LaundryStatus;

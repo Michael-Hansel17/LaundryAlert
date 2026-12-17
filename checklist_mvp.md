@@ -57,6 +57,7 @@ Legenda: ✅ lulus · 🟡 lulus sebagian / ada batasan · ❌ belum.
 
 ## E. Belum diuji / batasan
 
+- Pemindaian QR pengambilan dengan kamera sungguhan belum diuji di HP. Yang sudah terverifikasi: matriks QR di layar identik dengan referensi library, input kode manual di web (mode demo), dan logika server/UI lewat tes otomatis (`tests/pickup.test.ts`, `tests/ui/pickup.test.tsx`).
 - Kamera sungguhan (pengambilan foto) dan notifikasi sungguhan setelah izin diberikan belum diuji di browser ini; di sana pemilih foto berakhir "dibatalkan" dan izin notifikasi diblokir. Jalur izin ditolak/dibatalkan terverifikasi manual dan otomatis.
 - Belum diuji di HP fisik atau emulator Android/iOS. Notifikasi native memakai `expo-notifications` (lokal, bukan push).
 - Notifikasi hanya muncul saat aplikasi/tab terbuka (polling 15 detik); push server (FCM/APNs) di luar lingkup MVP.

@@ -44,6 +44,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "LaundryAlert memakai kamera untuk memotret cucian dan memindai QR pengambilan.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-notifications",
       "expo-status-bar",
       "expo-secure-store"
