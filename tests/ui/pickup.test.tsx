@@ -41,7 +41,7 @@ describe('Pindai QR — petugas', () => {
   }
   const collected: LaundryOrder = { ...ready, status: 'diambil', pickupCode: undefined };
 
-  test('QR valid: dicek sekali walau kamera membaca berulang, lalu hasil serah terima tampil', async () => {
+  test('QR valid: dicek sekali walau kamera membaca berulang, lalu sheet serah terima tampil', async () => {
     let resolve!: (order: LaundryOrder) => void;
     const confirm = jest.fn(() => new Promise<LaundryOrder>((r) => { resolve = r; }));
     await mount(confirm);
@@ -51,8 +51,10 @@ describe('Pindai QR — petugas', () => {
     expect(screen.getByText('kamera dijeda')).toBeOnTheScreen();
     await act(async () => { resolve(collected); });
     expect(screen.getByText('Cucian diserahkan')).toBeOnTheScreen();
-    expect(screen.getByText(`Kamar ${ready.roomNumber} · ${ready.userName}`)).toBeOnTheScreen();
+    expect(screen.getByText('Status diubah ke Sudah diambil')).toBeOnTheScreen();
+    for (const value of [ready.roomNumber, ready.userName, ready.id, '1,5 kg']) expect(screen.getByText(value)).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Pindai berikutnya'));
+    expect(screen.queryByText('Cucian diserahkan')).not.toBeOnTheScreen();
     expect(screen.getByText('kamera aktif')).toBeOnTheScreen();
   });
 
@@ -60,24 +62,42 @@ describe('Pindai QR — petugas', () => {
     const confirm = jest.fn();
     await mount(confirm);
     await fireEvent.press(screen.getByText('scan qr lain'));
-    expect(screen.getByText(/bukan kode pengambilan LaundryAlert/)).toBeOnTheScreen();
+    expect(screen.getByText('Bukan QR pengambilan')).toBeOnTheScreen();
     expect(confirm).not.toHaveBeenCalled();
   });
 
-  test('server menolak: pesan tampil, lalu bisa pindai lagi', async () => {
+  test('kode tidak dikenali server: sheet dengan saran, lalu pindai lagi atau pindah ke ketik kode', async () => {
     const confirm = jest.fn().mockRejectedValue(new Error('Kode tidak dikenali atau cucian ini sudah diambil.'));
     await mount(confirm);
     await fireEvent.press(screen.getByText('scan qr'));
-    expect(await screen.findByText('Kode tidak dikenali atau cucian ini sudah diambil.')).toBeOnTheScreen();
+    expect(await screen.findByText('Kode tidak dikenali')).toBeOnTheScreen();
+    expect(screen.getByText('Minta penghuni memuat ulang QR di HP-nya')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Pindai lagi'));
     expect(screen.getByText('kamera aktif')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('scan qr'));
+    await fireEvent.press(await screen.findByText('Ketik kode manual'));
+    expect(screen.getByLabelText('Kode pengambilan')).toBeOnTheScreen();
   });
 
-  test('kode diketik manual (huruf kecil dan spasi) juga diterima', async () => {
+  test('gagal karena koneksi: pesan dari server tampil apa adanya', async () => {
+    const confirm = jest.fn().mockRejectedValue(new Error('Tidak ada koneksi ke server. Pengambilan lewat QR perlu online.'));
+    await mount(confirm);
+    await fireEvent.press(screen.getByText('scan qr'));
+    expect(await screen.findByText('Pengambilan belum tercatat')).toBeOnTheScreen();
+    expect(screen.getByText(/Tidak ada koneksi ke server/)).toBeOnTheScreen();
+  });
+
+  test('tab Ketik kode: hanya huruf/angka, tombol aktif setelah 6 karakter', async () => {
     const confirm = jest.fn().mockResolvedValue(collected);
     await mount(confirm);
-    await fireEvent.changeText(screen.getByLabelText('Kode pengambilan'), 'k7q 4m2');
-    await fireEvent.press(screen.getByText('Konfirmasi pengambilan'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Ketik kode' }));
+    const input = screen.getByLabelText('Kode pengambilan');
+    await fireEvent.changeText(input, 'k7q 4m');
+    expect(screen.getByText('5/6')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Konfirmasi pengambilan' })).toBeDisabled();
+    await fireEvent.changeText(input, 'k7q-4m2');
+    expect(screen.getByText('6/6')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Konfirmasi pengambilan' }));
     expect(confirm).toHaveBeenCalledWith('K7Q4M2');
     expect(await screen.findByText('Cucian diserahkan')).toBeOnTheScreen();
   });
