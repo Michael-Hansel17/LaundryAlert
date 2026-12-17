@@ -1,6 +1,7 @@
 import type { User } from '../../auth/domain/models';
 import type { LaundryOrder, LaundryStatus } from '../domain/models';
 import { ApiClient, type ApiClientOptions } from './apiClient';
+import { isPhotoUri } from '../domain/orderValidation';
 import { ApiError, parseOrder, parseOrderList } from './orderDto';
 
 // Typed access to the order endpoints used by the resident (list/edit/delete) and admin (list/status).
@@ -25,6 +26,13 @@ export class OrdersGateway {
   async updateStatus(orderId: string, expectedStatus: LaundryStatus, target: LaundryStatus, signal: AbortSignal): Promise<LaundryOrder> {
     const body = await this.client.request(`/api/orders/${encodeURIComponent(orderId)}/status`, { method: 'PATCH', body: JSON.stringify({ expectedStatus, target }) }, signal);
     return parseOrder((body as { order?: unknown } | null)?.order);
+  }
+  // The photo of one order (lists only carry hasPhoto). Owner or admin.
+  async photo(orderId: string, signal: AbortSignal): Promise<string> {
+    const body = await this.client.request(`/api/orders/${encodeURIComponent(orderId)}/photo`, { method: 'GET' }, signal);
+    const photoUri = (body as { photoUri?: unknown } | null)?.photoUri;
+    if (!isPhotoUri(photoUri)) throw new ApiError('model', 'Foto dari server tidak dapat dibaca.');
+    return photoUri;
   }
   // Admin: hands over the finished order whose pickup code the resident showed (QR or typed).
   async confirmPickup(code: string, signal: AbortSignal): Promise<LaundryOrder> {

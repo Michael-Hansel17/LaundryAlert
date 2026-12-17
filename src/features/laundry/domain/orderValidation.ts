@@ -17,6 +17,7 @@ export function validOrder(value: unknown): value is LaundryOrder {
     && Array.isArray(value.statusHistory) && value.statusHistory.length > 0
     && value.statusHistory.every((event) => isRecord(event) && LAUNDRY_STATUSES.includes(event.status as LaundryOrder['status']) && date(event.at))
     && (value.photoUri === undefined || isPhotoUri(value.photoUri))
+    && (value.hasPhoto === undefined || typeof value.hasPhoto === 'boolean')
     && (value.completedAt === undefined || date(value.completedAt))
     && (value.pickedUpAt === undefined || date(value.pickedUpAt))
     && (value.pickupCode === undefined || isPickupCode(value.pickupCode));

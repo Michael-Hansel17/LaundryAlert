@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { LaundryOrder } from '../../features/laundry/domain/models';
+import { OrderPhoto } from '../../features/laundry/presentation/OrderPhoto';
 import { theme, ui } from '../theme/theme';
 import { formatDate, formatKg } from '../utils/format';
 import type { IconName } from './Button';
@@ -29,7 +30,7 @@ export function OrderDetails({ order, lead, action }: { order: LaundryOrder; lea
         <Text style={ui.muted}>Catatan</Text>
         <Text style={ui.body}>{order.notes || 'Tidak ada catatan khusus.'}</Text>
       </View>
-      {order.photoUri && <Image source={{ uri: order.photoUri }} accessibilityLabel="Foto cucian" style={styles.photo} resizeMode="cover" />}
+      <OrderPhoto order={order} />
     </View>
     {action}
     {order.status === 'diambil' && <PickedUpCard order={order} />}
@@ -65,7 +66,6 @@ const styles = StyleSheet.create({
   weight: { fontSize: theme.fontSize.display, lineHeight: 40, fontWeight: '700', color: theme.colors.text },
   date: { fontSize: 15, color: theme.colors.muted },
   divider: { height: 1, backgroundColor: theme.colors.border },
-  photo: { width: '100%', height: 200, borderRadius: theme.radius.sm },
   note: { flexDirection: 'row', alignItems: 'flex-start' },
   tile: { width: 40, height: 40, borderRadius: theme.radius.sm, alignItems: 'center', justifyContent: 'center' },
   noteTitle: { fontSize: theme.fontSize.body, fontWeight: '700', color: theme.colors.text },

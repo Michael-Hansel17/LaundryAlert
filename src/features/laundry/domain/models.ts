@@ -16,7 +16,10 @@ export interface LaundryOrder {
   status: LaundryStatus;
   statusHistory: { status: LaundryStatus; at: string }[];
   // Optional photo of the laundry (data URI, taken with the camera or chosen from the gallery).
+  // Kept inline only in demo mode; the backend leaves it out and sets hasPhoto instead.
   photoUri?: string;
+  // The backend holds a photo for this order: fetch it with GET /api/orders/:id/photo when it is shown.
+  hasPhoto?: boolean;
   completedAt?: string;
   pickedUpAt?: string;
   // Set while status = selesai; only the resident who owns the order receives it (see pickup.ts).

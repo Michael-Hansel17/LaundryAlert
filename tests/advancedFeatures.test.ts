@@ -6,6 +6,8 @@ import { ApiLaundryRepository } from '../src/features/laundry/data/apiLaundryRep
 import { DemoStore } from '../src/features/laundry/data/demoStore';
 import { DemoLaundryRepository } from '../src/features/laundry/data/demoLaundryRepository';
 import type { KeyValueStorage } from '../src/features/laundry/data/localLaundryStorage';
+import { OrdersGateway } from '../src/features/laundry/data/ordersGateway';
+import { cachedPhoto } from '../src/features/laundry/data/photoCache';
 import { MAX_PHOTO_CHARS } from '../src/features/laundry/domain/orderValidation';
 import { createSeed } from '../src/features/laundry/data/seed';
 import { LaundrySubmissionController } from '../src/features/laundry/state/LaundrySubmissionController';
@@ -95,7 +97,7 @@ test('controller foto: tanpa picker (perangkat tanpa kamera) menampilkan pesan, 
   assert.equal(controller.getSnapshot().submitStatus, 'success');
 });
 
-test('backend: foto disimpan bersama order, foto palsu atau terlalu besar ditolak', async () => {
+test('backend: foto disimpan untuk order (hanya hasPhoto di daftar), foto palsu atau terlalu besar ditolak', async () => {
   const seed = createSeed(now);
   const server = createApiServer({ clock: () => now, seed: seed.orders, allowHeaderAuth: true });
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -104,8 +106,14 @@ test('backend: foto disimpan bersama order, foto palsu atau terlalu besar ditola
     const repo = new ApiLaundryRepository(baseUrl, seed.accounts[0].user, { clock: () => now });
     const signal = new AbortController().signal;
     const order = await repo.submit({ weight: '1', notes: '', photoUri: PHOTO }, signal);
-    assert.equal(order.photoUri, PHOTO);
-    assert.equal((await repo.load(signal)).orders.find((o) => o.id === order.id)!.photoUri, PHOTO);
+    // Lists and order responses only say hasPhoto; the photo itself comes from GET /api/orders/:id/photo.
+    assert.equal(order.photoUri, undefined);
+    assert.equal(order.hasPhoto, true);
+    const listed = (await repo.load(signal)).orders.find((o) => o.id === order.id)!;
+    assert.equal(listed.photoUri, undefined);
+    assert.equal(listed.hasPhoto, true);
+    assert.equal(await new OrdersGateway(baseUrl, seed.accounts[0].user).photo(order.id, signal), PHOTO);
+    assert.equal(cachedPhoto(order.id), PHOTO); // the resident just sent it: the detail screen needs no download
     await assert.rejects(repo.submit({ weight: '1', notes: '', photoUri: 'javascript:alert(1)' }, signal), /Foto tidak valid/);
     await assert.rejects(repo.submit({ weight: '1', notes: '', photoUri: `data:image/png;base64,${'A'.repeat(MAX_PHOTO_CHARS)}` }, signal), /Foto tidak valid/);
   } finally { server.close(); }

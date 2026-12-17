@@ -5,6 +5,7 @@ import type { LaundryOrder } from '../domain/models';
 import { calculateQuota } from '../domain/rules';
 import { ApiClient, type FetchLike } from './apiClient';
 import { parseOrder, parseOrderList } from './orderDto';
+import { rememberPhoto } from './photoCache';
 
 export type { FetchLike };
 interface Options {
@@ -44,6 +45,8 @@ export class ApiLaundryRepository implements LaundryRepository {
       body: JSON.stringify({ weight: input.weight, notes: input.notes, photoUri: input.photoUri }),
     }, signal);
     const order = parseOrder((body as { order?: unknown } | null)?.order);
+    // The server answers with hasPhoto only; the resident just sent the photo, so the detail screen needs no download.
+    if (input.photoUri && order.hasPhoto) rememberPhoto(order.id, input.photoUri);
     this.orders = [order, ...this.orders.filter((existing) => existing.id !== order.id)];
     try { await this.options.onSubmitted?.(order); } catch { /* backend already has the order */ }
     const data = this.snapshot();
