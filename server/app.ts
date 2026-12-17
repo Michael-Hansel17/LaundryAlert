@@ -30,6 +30,17 @@ interface ServerOptions {
 }
 
 interface StoredAccount { user: User; salt: string; hash: string }
+// A request problem with its own HTTP status, answered as-is instead of a generic 500.
+class HttpError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+// A request body above this is refused (413). A photo is at most MAX_PHOTO_CHARS, so this leaves room for the rest.
+const MAX_BODY_CHARS = 1_000_000;
+// Notes are free text; anything else (object, number, array) is refused instead of stored as "[object Object]".
+function readNotes(value: unknown): string {
+  if (value !== undefined && value !== null && typeof value !== 'string') throw new HttpError(422, 'Catatan harus berupa teks.');
+  return normalizeNotes(value);
+}
 // Pickup codes are proof of handover, so they come from the OS random source rather than Math.random.
 const secureRandom = () => randomBytes(4).readUInt32BE(0) / 2 ** 32;
 
@@ -91,8 +102,18 @@ export function createApiServer(options: ServerOptions = {}): Server {
   };
   const readJson = (req: IncomingMessage) => new Promise<Record<string, unknown>>((resolve, reject) => {
     let data = '';
-    req.on('data', (chunk) => { data += chunk; if (data.length > 1_000_000) reject(new Error('too large')); });
+    let tooLarge = false;
+    req.on('data', (chunk) => {
+      if (tooLarge) return; // keep draining the socket, but never buffer more than the limit
+      data += chunk;
+      if (data.length > MAX_BODY_CHARS) {
+        tooLarge = true;
+        data = '';
+        reject(new HttpError(413, 'Isi permintaan terlalu besar. Gunakan foto yang lebih kecil.'));
+      }
+    });
     req.on('end', () => {
+      if (tooLarge) return;
       try {
         const parsed: unknown = JSON.parse(data || '{}');
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error();
@@ -214,10 +235,12 @@ export function createApiServer(options: ServerOptions = {}): Server {
           const now = clock().toISOString();
           const weight = checkWeight(input.weight, orders, userId, now);
           if (input.photoUri !== undefined && input.photoUri !== null && !isPhotoUri(input.photoUri)) return send(res, 422, { message: 'Foto tidak valid atau terlalu besar. Gunakan foto JPEG/PNG/WebP yang lebih kecil.' });
+          const notes = readNotes(input.notes);
+          // Name and room come from the signed-in account, never from the request: a resident cannot file under another room.
           const order: LaundryOrder = {
             id: `LA-${clock().getTime()}-${++sequence}`, userId,
-            userName: String(input.userName ?? 'Penghuni'), roomNumber: String(input.roomNumber ?? '-'),
-            estimatedWeightKg: weight, notes: normalizeNotes(input.notes),
+            userName: identity.user.name || 'Penghuni', roomNumber: identity.user.roomNumber || '-',
+            estimatedWeightKg: weight, notes,
             ...(isPhotoUri(input.photoUri) ? { photoUri: input.photoUri } : {}),
             submittedAt: now, updatedAt: now, status: 'diterima', statusHistory: [{ status: 'diterima', at: now }],
           };
@@ -228,7 +251,9 @@ export function createApiServer(options: ServerOptions = {}): Server {
         return send(res, 405, { message: 'Metode tidak didukung.' });
       }
 
-      const current = orders.find((order) => order.id === decodeURIComponent(id));
+      let orderId: string;
+      try { orderId = decodeURIComponent(id); } catch { return send(res, 400, { message: 'ID laundry tidak valid.' }); }
+      const current = orders.find((order) => order.id === orderId);
       if (!current) return send(res, 404, { message: 'Laundry tidak ditemukan.' });
 
       if (statusPath) {
@@ -256,11 +281,12 @@ export function createApiServer(options: ServerOptions = {}): Server {
       }
       const input = await readJson(req);
       const weight = checkWeight(input.weight, orders.filter((order) => order.id !== current.id), userId, current.submittedAt);
-      const updated: LaundryOrder = { ...current, estimatedWeightKg: weight, notes: normalizeNotes(input.notes), updatedAt: clock().toISOString() };
+      const updated: LaundryOrder = { ...current, estimatedWeightKg: weight, notes: readNotes(input.notes), updatedAt: clock().toISOString() };
       orders = orders.map((order) => order.id === current.id ? updated : order);
       save();
       return send(res, 200, { order: updated });
     } catch (error) {
+      if (error instanceof HttpError) return send(res, error.status, { message: error.message });
       const known = error instanceof Error && /JSON|Berat|kuota|Foto/.test(error.message);
       if (!known) trace.set(res, { ...trace.get(res), error });
       send(res, known ? (/JSON/.test((error as Error).message) ? 400 : 422) : 500, { message: known ? (error as Error).message : 'Terjadi kesalahan pada server.' });
