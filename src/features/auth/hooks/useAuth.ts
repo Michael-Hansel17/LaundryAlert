@@ -2,7 +2,7 @@ import { API_BASE_URL, API_MODE } from '../../../config/api';
 import { logger } from '../../../shared/services/logger';
 import { useDemo } from '../../../app/DemoProvider';
 import { AuthApi } from '../data/authApi';
-import { clearSessionToken, saveSessionToken } from '../data/sessionToken';
+import { clearSessionToken, saveSessionToken, saveSessionUser } from '../data/sessionToken';
 import { clearPhotoCache } from '../../laundry/data/photoCache';
 import type { RegistrationInput } from '../domain/models';
 import { validateLogin, validateRegistration } from '../domain/validation';
@@ -31,6 +31,7 @@ export function useAuth() {
       if (API_MODE !== 'http') return store.login(email, password);
       const session = await api.login(email, password);
       await saveSessionToken(session.token);
+      await saveSessionUser(session.user);
       store.signInRemote(session.user);
     }),
     signUp: (input: RegistrationInput) => traced('Registrasi', input.email, async () => {
@@ -38,6 +39,7 @@ export function useAuth() {
       validateRegistration(input); // instant field validation before the network
       const session = await api.register(input);
       await saveSessionToken(session.token);
+      await saveSessionUser(session.user);
       store.signInRemote(session.user);
     }),
     async signOut() {
