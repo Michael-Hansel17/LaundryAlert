@@ -3,8 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { API_BASE_URL, API_MODE } from '../config/api';
 import { AuthApi } from '../features/auth/data/authApi';
-import { clearSessionToken, loadSessionToken, setSessionExpiredHandler, setSessionToken } from '../features/auth/data/sessionToken';
-import { ApiError } from '../features/laundry/data/orderDto';
+import { restoreSession } from '../features/auth/data/restoreSession';
+import {
+  clearSessionToken, loadSessionToken, loadSessionUser, saveSessionUser, setSessionExpiredHandler, setSessionToken, tokenExpiry,
+} from '../features/auth/data/sessionToken';
 import { DemoStore } from '../features/laundry/data/demoStore';
 import { Button } from '../shared/components/Button';
 import { logger } from '../shared/services/logger';
@@ -38,22 +40,31 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setSessionExpiredHandler(() => { logger.warn('auth', 'Sesi kedaluwarsa atau ditolak server, keluar otomatis'); void clearSessionToken(); store.logout(); });
     return () => setSessionExpiredHandler(null);
   }, [store]);
-  // Keep the user signed in after a restart: validate the stored token with the backend.
+  // Keep the user signed in after a restart: validate the stored token with the backend, or, when the
+  // backend cannot be reached, open with the saved profile so the copy on the device stays usable.
   useEffect(() => {
     if (!store || API_MODE !== 'http') return;
     let active = true;
     (async () => {
       try {
-        const token = await loadSessionToken();
-        if (!token) return;
-        const user = await new AuthApi(API_BASE_URL).me(token);
+        const api = new AuthApi(API_BASE_URL);
+        const restored = await restoreSession({
+          loadToken: loadSessionToken, verify: (token) => api.me(token), loadUser: loadSessionUser, expiry: tokenExpiry, now: Date.now(),
+        });
         if (!active) return;
-        setSessionToken(token);
-        store.signInRemote(user);
-        logger.info('auth', 'Sesi dipulihkan', { userId: user.id, role: user.role });
+        if (restored.kind === 'online' || restored.kind === 'offline') {
+          setSessionToken(restored.token);
+          store.signInRemote(restored.user);
+          if (restored.kind === 'online') await saveSessionUser(restored.user); // keeps the offline profile current
+          logger.info('auth', restored.kind === 'online' ? 'Sesi dipulihkan' : 'Sesi dipulihkan tanpa koneksi ke server', { userId: restored.user.id, role: restored.user.role });
+        } else if (restored.kind === 'rejected') {
+          logger.warn('auth', 'Sesi tersimpan ditolak server');
+          await clearSessionToken(); // expired or revoked: sign in again
+        } else if (restored.kind === 'unavailable') {
+          logger.warn('auth', 'Sesi tersimpan tidak dapat dipulihkan', { error: restored.reason });
+        }
       } catch (reason) {
         logger.warn('auth', 'Sesi tersimpan tidak dapat dipulihkan', { error: reason instanceof Error ? reason.message : String(reason) });
-        if (reason instanceof ApiError && reason.status === 401) await clearSessionToken(); // expired: sign in again
       } finally { if (active) setRestoring(false); }
     })();
     return () => { active = false; };

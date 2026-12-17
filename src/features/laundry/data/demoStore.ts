@@ -23,6 +23,8 @@ export class DemoStore {
   private local?: LocalLaundryStorage;
   private writes: Promise<void> = Promise.resolve();
   private dismissed = new Set<string>();
+  // Whose server list the stored orders are; see LocalLaundryData.syncedFor.
+  private syncedFor?: string;
 
   static async open(storage: KeyValueStorage, clock: () => Date = () => new Date()) {
     const store = new DemoStore(clock);
@@ -30,6 +32,7 @@ export class DemoStore {
     const saved = await store.local.read();
     if (saved) {
       store.sequence = saved.sequence;
+      store.syncedFor = saved.syncedFor;
       store.state = { ...store.state, orders: saved.orders, notices: saved.orders.filter((o) => o.status === 'selesai').map((o) => ({
         id: `notice-${o.id}`, orderId: o.id, userId: o.userId, createdAt: o.completedAt ?? o.updatedAt,
       })) };
@@ -54,9 +57,11 @@ export class DemoStore {
       draft.accounts = this.accounts;
       draft.state = this.state;
       draft.sequence = this.sequence;
+      draft.syncedFor = this.syncedFor;
       const result = change(draft);
-      await this.local!.write({ version: 1, orders: [...draft.state.orders], sequence: draft.sequence });
+      await this.local!.write({ version: 1, orders: [...draft.state.orders], sequence: draft.sequence, ...(draft.syncedFor ? { syncedFor: draft.syncedFor } : {}) });
       this.sequence = Math.max(this.sequence, draft.sequence);
+      this.syncedFor = draft.syncedFor;
       this.publish({ ...draft.state, user: this.state.user });
       return result;
     });
@@ -88,6 +93,7 @@ export class DemoStore {
   }
   replaceOrders(orders: readonly LaundryOrder[]) {
     return this.commit((draft) => {
+      draft.syncedFor = draft.state.user?.id;
       draft.publish({ ...draft.state, orders: [...orders], notices: draft.noticesFor(orders, draft.state.notices) });
     });
   }
@@ -163,6 +169,8 @@ export class DemoStore {
     this.accounts = [...this.accounts, account];
     this.publish({ ...this.state, user: account.user });
   }
+  /** Id of the account whose full server list the stored orders came from, if any (survives a restart). */
+  serverCopyFor(): string | undefined { return this.syncedFor; }
   // Session established by the backend (token verified server-side).
   signInRemote(user: User) { this.publish({ ...this.state, user }); }
   logout() { this.publish({ ...this.state, user: null }); }

@@ -28,8 +28,10 @@ export class ApiAdminRepository implements AdminRepository {
       orders = await this.gateway.list(signal);
     } catch (error) {
       // No connection: keep working with the copy saved on the device (it already shows queued changes).
-      // Only after this app run got real data from the server (the store may still hold demo seed data).
-      if (!this.sync?.hasServerData || signal.aborted || !isOfflineError(error)) throw error;
+      // Only when that copy is this admin's server list: fetched in this app run, or saved by an earlier one
+      // (opened again offline). Never demo seed data or a resident's list from the same device.
+      const ownCopy = this.sync?.hasServerData || this.store.serverCopyFor() === this.userId;
+      if (!this.sync || !ownCopy || signal.aborted || !isOfflineError(error)) throw error;
       this.offline = true;
       return this.snapshot();
     }
