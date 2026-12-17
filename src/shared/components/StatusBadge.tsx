@@ -2,15 +2,16 @@ import { Text, StyleSheet } from 'react-native';
 import { STATUS_LABELS, type LaundryStatus } from '../../features/laundry/domain/models';
 import { theme } from '../theme/theme';
 
-const colors: Record<LaundryStatus, { backgroundColor: string; color: string }> = {
-  diterima: { backgroundColor: '#EAF0FF', color: '#2458CE' },
-  diproses: { backgroundColor: '#FFF3D6', color: '#805000' },
-  selesai: { backgroundColor: '#E0F5EA', color: '#167247' },
-  diambil: { backgroundColor: '#EDF0F5', color: '#56657B' },
+export const STATUS_COLORS: Record<LaundryStatus, { backgroundColor: string; color: string }> = {
+  diterima: { backgroundColor: theme.colors.primarySoft, color: theme.colors.primary },
+  diproses: { backgroundColor: theme.colors.cautionSoft, color: theme.colors.caution },
+  selesai: { backgroundColor: theme.colors.successSoft, color: theme.colors.success },
+  diambil: { backgroundColor: theme.colors.neutralSoft, color: theme.colors.muted },
 };
 
-export function StatusBadge({ status }: { status: LaundryStatus }) {
-  return <Text style={[styles.badge, colors[status]]}>{STATUS_LABELS[status]}</Text>;
+/** `label` replaces the stage name where the screen speaks to staff (Selesai reads "Siap diambil" in the admin queue). */
+export function StatusBadge({ status, label }: { status: LaundryStatus; label?: string }) {
+  return <Text style={[styles.badge, STATUS_COLORS[status]]}>{label ?? STATUS_LABELS[status]}</Text>;
 }
 
 const styles = StyleSheet.create({

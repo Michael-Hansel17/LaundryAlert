@@ -38,7 +38,7 @@ describe('Admin status — component/widget states', () => {
   });
   test('loaded: detail dan satu aksi tahap berikutnya tampil, tanpa pilihan status yang salah', async () => {
     await loaded();
-    expect(screen.getByText('Kelola status laundry')).toBeOnTheScreen();
+    expect(screen.getByText('Perkembangan')).toBeOnTheScreen();
     expect(screen.getByText('Tahap berikutnya: Diproses')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tandai Diproses' })).toBeOnTheScreen();
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
@@ -60,9 +60,9 @@ describe('Admin status — component/widget states', () => {
     await loaded(null);
     expect(screen.getByRole('button', { name: 'Aktif, 3 laundry' })).toHaveProp('accessibilityState', { selected: true });
     expect(screen.getByRole('button', { name: 'Sudah diambil, 1 laundry' })).toBeOnTheScreen();
-    expect(screen.getByText('3 laundry aktif · per tahap, terlama di atas')).toBeOnTheScreen();
-    expect(screen.getAllByText('Kamar B-102 · Alya Putri')).toHaveLength(2);
-    expect(screen.getByText('Kamar B-103 · Bima Pratama')).toBeOnTheScreen();
+    expect(screen.getByText('3 laundry aktif · terlama di atas')).toBeOnTheScreen();
+    expect(screen.getAllByText('Alya Putri')).toHaveLength(2);
+    expect(screen.getByText('Bima Pratama')).toBeOnTheScreen();
     const order = screen.getAllByRole('button', { name: /^Buka detail:/ }).map((card) => card.props.accessibilityLabel as string);
     expect(order.map((label) => /Diterima|Diproses|Selesai|Sudah diambil/.exec(label)![0])).toEqual(['Diterima', 'Diproses', 'Selesai']);
   });
@@ -73,42 +73,42 @@ describe('Admin status — component/widget states', () => {
     test('menunggu jeda Urungkan, lalu mengirim satu tahap tanpa membuka detail', async () => {
       const { repository, orders, onOpenOrder } = await loaded(null);
       repository.update.mockResolvedValue({ ...orders.find((order) => order.id === 'LA-1001')!, status: 'diproses' });
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Diproses' }));
-      expect(screen.getByText('Ditandai Diproses. Dikirim sebentar lagi.')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: 'Proses' }));
+      expect(screen.getByText('B-102 ditandai Diproses')).toBeOnTheScreen();
       expect(repository.update).not.toHaveBeenCalled();
       await waitUndo();
       expect(repository.update).toHaveBeenCalledWith({ orderId: 'LA-1001', expectedStatus: 'diterima', target: 'diproses' }, expect.any(AbortSignal));
       expect(onOpenOrder).not.toHaveBeenCalled();
       expect(screen.getByText('Kamar B-102 · Alya Putri: status Diproses tersimpan.')).toBeOnTheScreen();
       // LA-1001 now offers its own next stage, alongside LA-1003.
-      expect(screen.getAllByRole('button', { name: 'Tandai Selesai' })).toHaveLength(2);
+      expect(screen.getAllByRole('button', { name: 'Selesaikan' })).toHaveLength(2);
     });
     test('Urungkan dalam jeda tidak mengirim apa pun', async () => {
       const { repository } = await loaded(null);
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Diproses' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Proses' }));
       await fireEvent.press(screen.getByRole('button', { name: 'Urungkan' }));
       await waitUndo();
       expect(repository.update).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: 'Tandai Diproses' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Proses' })).toBeEnabled();
     });
     test('satu kartu menyimpan tidak mengunci kartu lain', async () => {
       const { repository } = await loaded(null);
       repository.update.mockReturnValue(deferred<LaundryOrder>().promise);
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Diproses' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Proses' }));
       await waitUndo();
       expect(screen.getByRole('button', { name: 'Menyimpan status...' })).toBeDisabled();
-      expect(screen.getByRole('button', { name: 'Tandai Selesai' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Selesaikan' })).toBeEnabled();
       expect(screen.getByRole('button', { name: 'Muat ulang data admin' })).toBeDisabled();
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Selesai' }));
-      expect(screen.getByText('Tandai Selesai?')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: 'Selesaikan' }));
+      expect(screen.getByText('Tandai selesai?')).toBeOnTheScreen();
     });
     test('gagal tersimpan: error di kartunya, Coba lagi langsung mengirim tanpa jeda', async () => {
       const { repository, orders } = await loaded(null);
       repository.update.mockRejectedValueOnce(new Error('Server sibuk.')).mockResolvedValueOnce({ ...orders.find((order) => order.id === 'LA-1001')!, status: 'diproses' });
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Diproses' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Proses' }));
       await waitUndo();
       expect(screen.getByText('Belum tersimpan. Server sibuk.')).toBeOnTheScreen();
-      await fireEvent.press(screen.getByRole('button', { name: 'Coba lagi: Tandai Diproses' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Coba lagi, Proses' }));
       await act(async () => {});
       expect(repository.update).toHaveBeenCalledTimes(2);
       expect(screen.getByText('Kamar B-102 · Alya Putri: status Diproses tersimpan.')).toBeOnTheScreen();
@@ -116,7 +116,7 @@ describe('Admin status — component/widget states', () => {
     test('keluar dari antrean dalam jeda tetap mengirim perubahan', async () => {
       const { repository, controller } = await loaded(null);
       repository.update.mockReturnValue(deferred<LaundryOrder>().promise);
-      await fireEvent.press(screen.getByRole('button', { name: 'Tandai Diproses' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Proses' }));
       controller.dispose();
       expect(repository.update).toHaveBeenCalledWith({ orderId: 'LA-1001', expectedStatus: 'diterima', target: 'diproses' }, expect.any(AbortSignal));
     });
@@ -128,11 +128,12 @@ describe('Admin status — component/widget states', () => {
     expect(conflictLine({ orderId: 'LA-9999', target: 'diproses', message: 'Laundry tidak ditemukan.' }, orders))
       .toBe('Laundry LA-9999: perubahan ke Diproses ditolak. Laundry tidak ditemukan.');
   });
-  test('antrean: Tandai Selesai dari kartu tetap meminta konfirmasi', async () => {
+  test('antrean: Selesaikan dari kartu tetap meminta konfirmasi', async () => {
     const { repository } = await loaded(null);
-    await fireEvent.press(screen.getByRole('button', { name: 'Tandai Selesai' }));
-    expect(screen.getByText('Tandai Selesai?')).toBeOnTheScreen();
-    expect(screen.getByText(/Bima Pratama · Kamar B-103 akan diberi tahu/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Selesaikan' }));
+    expect(screen.getByText('Tandai selesai?')).toBeOnTheScreen();
+    expect(screen.getByText('Bima Pratama · Kamar B-103')).toBeOnTheScreen();
+    expect(screen.getByText(/Penghuni akan diberi tahu cuciannya siap diambil/)).toBeOnTheScreen();
     expect(repository.update).not.toHaveBeenCalled();
   });
   test('error muat dan retry memanggil repository lagi', async () => {
@@ -152,7 +153,6 @@ describe('Admin status — component/widget states', () => {
     const sending = screen.getByRole('button', { name: 'Menyimpan status...' });
     expect(sending).toBeDisabled();
     expect(sending).toHaveProp('accessibilityState', { disabled: true, busy: true });
-    expect(screen.getByRole('button', { name: 'Muat ulang data admin' })).toBeDisabled();
     await fireEvent.press(sending);
     await act(async () => { await controller.requestAdvance(); await controller.submit(); await controller.load(); controller.setTarget('selesai'); });
     expect(repository.update).toHaveBeenCalledTimes(1);
@@ -177,24 +177,23 @@ describe('Admin status — component/widget states', () => {
     const { repository, orders } = await loaded('LA-1003');
     repository.update.mockResolvedValue({ ...orders.find((order) => order.id === 'LA-1003')!, status: 'selesai' });
     await fireEvent.press(screen.getByRole('button', { name: 'Tandai Selesai' }));
-    expect(screen.getByText('Tandai Selesai?')).toBeOnTheScreen();
-    expect(screen.getByText(/akan diberi tahu cuciannya siap diambil\. Status tidak bisa dikembalikan\./)).toBeOnTheScreen();
+    expect(screen.getByText('Tandai selesai?')).toBeOnTheScreen();
+    expect(screen.getByText(/akan diberi tahu cuciannya siap diambil\. Status ini tidak bisa dikembalikan\./)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Batal' }));
-    expect(screen.queryByText('Tandai Selesai?')).toBeNull();
+    expect(screen.queryByText('Tandai selesai?')).toBeNull();
     expect(repository.update).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Tandai Selesai' }));
-    const buttons = screen.getAllByRole('button', { name: 'Tandai Selesai' });
-    await act(async () => { await fireEvent.press(buttons[buttons.length - 1]); });
+    await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Ya, tandai selesai' })); });
     expect(repository.update).toHaveBeenCalledTimes(1);
     expect(repository.update).toHaveBeenCalledWith({ orderId: 'LA-1003', expectedStatus: 'diproses', target: 'selesai' }, expect.any(AbortSignal));
-    expect(screen.queryByText('Tandai Selesai?')).toBeNull();
+    expect(screen.queryByText('Tandai selesai?')).toBeNull();
     expect(screen.getByText(/Status Selesai tersimpan\. Pemberitahuan tersedia untuk penghuni\./)).toBeOnTheScreen();
   });
   test('Sudah diambil juga meminta konfirmasi penyerahan', async () => {
     const { repository } = await loaded('LA-1002');
     await fireEvent.press(screen.getByRole('button', { name: 'Tandai Sudah diambil' }));
-    expect(screen.getByText('Tandai Sudah diambil?')).toBeOnTheScreen();
-    expect(screen.getByText(/sudah diserahkan\. Status tidak bisa dikembalikan\./)).toBeOnTheScreen();
+    expect(screen.getByText('Tandai sudah diambil?')).toBeOnTheScreen();
+    expect(screen.getByText(/sudah diserahkan\. Status ini tidak bisa dikembalikan\./)).toBeOnTheScreen();
     expect(repository.update).not.toHaveBeenCalled();
   });
   test('order tidak ditemukan tidak menampilkan form', async () => {
