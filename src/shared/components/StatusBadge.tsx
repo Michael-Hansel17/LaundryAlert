@@ -15,5 +15,5 @@ export function StatusBadge({ status, label }: { status: LaundryStatus; label?: 
 }
 
 const styles = StyleSheet.create({
-  badge: { fontSize: theme.fontSize.caption, fontWeight: '700', borderRadius: theme.radius.sm, paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm, alignSelf: 'flex-start', overflow: 'hidden' },
+  badge: { fontSize: theme.fontSize.caption, fontWeight: '700', borderRadius: 999, paddingVertical: theme.spacing.xs, paddingHorizontal: 10, alignSelf: 'flex-start', overflow: 'hidden' },
 });

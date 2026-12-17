@@ -18,7 +18,7 @@ async function mountWith(result: PhotoResult) {
 describe('Foto cucian — kamera, izin, dan pembatalan', () => {
   test('foto berhasil diambil: pratinjau tampil dan bisa dihapus', async () => {
     await mountWith({ status: 'ok', uri: PHOTO });
-    await fireEvent.press(screen.getByText('Ambil foto'));
+    await fireEvent.press(screen.getByText('Kamera'));
     expect(await screen.findByLabelText('Pratinjau foto cucian')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Hapus foto'));
     expect(screen.queryByLabelText('Pratinjau foto cucian')).not.toBeOnTheScreen();
@@ -26,14 +26,14 @@ describe('Foto cucian — kamera, izin, dan pembatalan', () => {
 
   test('izin kamera ditolak: pesan petunjuk muncul, form tetap dapat dipakai', async () => {
     await mountWith({ status: 'denied', canAskAgain: false });
-    await fireEvent.press(screen.getByText('Ambil foto'));
+    await fireEvent.press(screen.getByText('Kamera'));
     expect(await screen.findByText(/Izin kamera diblokir/)).toBeOnTheScreen();
     expect(screen.getByText('Kirim pengajuan')).toBeOnTheScreen();
   });
 
   test('pengambilan foto dibatalkan: pesan netral dan tidak ada foto', async () => {
     await mountWith({ status: 'cancelled' });
-    await fireEvent.press(screen.getByText('Pilih dari galeri'));
+    await fireEvent.press(screen.getByText('Galeri'));
     expect(await screen.findByText('Pemilihan foto dibatalkan. Foto tidak berubah.')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Pratinjau foto cucian')).not.toBeOnTheScreen();
   });

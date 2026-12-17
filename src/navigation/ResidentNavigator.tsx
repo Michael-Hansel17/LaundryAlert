@@ -33,7 +33,7 @@ function ResidentTabs() {
 export function ResidentNavigator() {
   return <ResidentSyncProvider><Stack.Navigator>
     <Stack.Screen name="ResidentTabs" component={ResidentTabs} options={{ headerShown: false }} />
-    <Stack.Screen name="SubmitLaundry" component={SubmitLaundryScreen} options={{ title: 'Pengajuan laundry' }} />
+    <Stack.Screen name="SubmitLaundry" component={SubmitLaundryScreen} options={{ title: 'Ajukan laundry' }} />
     <Stack.Screen name="LaundryDetail" component={LaundryDetailScreen} options={{ title: 'Detail laundry' }} />
     <Stack.Screen name="Diagnostics" component={DiagnosticsScreen} options={{ title: 'Log diagnostik' }} />
   </Stack.Navigator></ResidentSyncProvider>;

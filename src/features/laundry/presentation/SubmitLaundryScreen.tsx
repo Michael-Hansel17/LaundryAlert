@@ -6,9 +6,10 @@ import { SubmitLaundryView } from './SubmitLaundryView';
 
 export function SubmitLaundryScreen({ navigation }: NativeStackScreenProps<ResidentStackParams, 'SubmitLaundry'>) {
   const { controller, repository } = useLaundrySubmission();
-  return <Screen><SubmitLaundryView controller={controller}
+  return <SubmitLaundryView controller={controller}
+    renderFrame={(content, footer) => <Screen dense footer={footer}>{content}</Screen>}
     onOpenOrder={(orderId) => navigation.replace('LaundryDetail', { orderId })}
     onSimulateLoadError={() => { repository.failNextLoad(); void controller.load(); }}
     onSimulateSubmitError={() => { repository.failNextSubmit(); void controller.submit(); }}
-  /></Screen>;
+  />;
 }

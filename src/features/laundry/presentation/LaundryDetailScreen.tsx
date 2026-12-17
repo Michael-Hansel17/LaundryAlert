@@ -13,10 +13,16 @@ export function LaundryDetailScreen({ route, navigation }: NativeStackScreenProp
   const { orders } = useLaundry();
   const { status, edit, remove } = useResidentSync();
   const order = orders.find((entry) => entry.id === route.params.orderId);
-  return <Screen>
-    {!order && status !== 'loaded' ? <SyncBanner /> : order ? <><OrderDetails order={order} action={<PickupQrCard order={order} />} />
+  if (!order) return <Screen>
+    {status !== 'loaded' ? <SyncBanner /> : <EmptyState title="Laundry tidak ditemukan" message="Data sudah dihapus atau tidak tersedia untuk akun ini." />}
+  </Screen>;
+  const qr = <PickupQrCard order={order} />;
+  // A ready bag leads with its QR: that is what the resident opened the screen to show.
+  return <Screen dense>
+    <OrderDetails order={order} lead={order.status === 'selesai' ? qr : undefined} action={order.status === 'selesai' ? undefined : <>
+      {qr}
       <LaundryCrudView key={order.id} order={order} onSave={(weight, notes) => edit(order.id, weight, notes)}
-        onDelete={async () => { await remove(order.id); navigation.popTo('ResidentTabs', { screen: 'History' }); }} /></>
-      : <EmptyState title="Laundry tidak ditemukan" message="Data sudah dihapus atau tidak tersedia untuk akun ini." />}
+        onDelete={async () => { await remove(order.id); navigation.popTo('ResidentTabs', { screen: 'History' }); }} />
+    </>} />
   </Screen>;
 }

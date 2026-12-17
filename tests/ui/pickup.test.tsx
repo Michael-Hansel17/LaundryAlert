@@ -16,9 +16,9 @@ describe('QR pengambilan — penghuni', () => {
     expect(screen.getByText('K7Q 4M2')).toBeOnTheScreen();
   });
 
-  test('sebelum Selesai: petunjuk di mana QR akan muncul, tanpa QR', async () => {
-    await render(<PickupQrCard order={orders.find((o) => o.status === 'diterima')!} />);
-    expect(screen.getByText(/akan muncul di sini begitu status menjadi Selesai/)).toBeOnTheScreen();
+  test('sedang diproses: petunjuk di mana QR akan muncul, tanpa QR', async () => {
+    await render(<PickupQrCard order={orders.find((o) => o.status === 'diproses')!} />);
+    expect(screen.getByText(/QR pengambilan muncul di sini begitu cucian selesai/)).toBeOnTheScreen();
     expect(screen.queryByText('Cucian siap diambil')).not.toBeOnTheScreen();
   });
 

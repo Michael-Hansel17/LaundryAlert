@@ -43,22 +43,34 @@ describe('Pengajuan Laundry — component/widget states', () => {
     await act(async () => { void controller.load(); });
     expect(screen.getByLabelText('Sedang memuat data laundry')).toBeOnTheScreen();
     expect(screen.getByText('Memuat data laundry...')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Estimasi berat (kg)')).toBeNull();
+    expect(screen.queryByLabelText('Berat cucian')).toBeNull();
     controller.dispose();
   });
 
-  test('data berhasil dimuat: kuota, kartu terbaru dan form tampil', async () => {
+  test('data berhasil dimuat: sisa kuota dan form tampil, kirim menunggu berat diisi', async () => {
     await loaded();
-    expect(screen.getByText('Form pengajuan')).toBeOnTheScreen();
+    expect(screen.getByText('Sisa kuota Oktober')).toBeOnTheScreen();
     expect(screen.getByText('6,5 kg')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Buka detail: 2 kg, Diterima, diantar / })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Estimasi berat (kg)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Berat cucian')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeDisabled();
   });
 
-  test('empty state: akun tanpa order tetap dapat mengisi form', async () => {
+  test('akun tanpa order: kuota penuh, pilihan cepat mengisi berat dan mengaktifkan kirim', async () => {
     await loaded(true);
-    expect(screen.getByText('Belum ada pengajuan laundry')).toBeOnTheScreen();
-    expect(screen.getByText('10 kg')).toBeOnTheScreen();
+    expect(screen.getByText('10 kg', { exact: false })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Isi 3 kg' }));
+    expect(screen.getByLabelText('Berat cucian')).toHaveProp('value', '3');
+    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeEnabled();
+  });
+
+  test('berat salah ditandai saat kolom ditinggalkan, lalu kirim terkunci sampai diperbaiki', async () => {
+    await loaded();
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), 'abc');
+    await fireEvent(screen.getByLabelText('Berat cucian'), 'blur');
+    expect(screen.getByText('Isi dengan angka lebih dari 0, maksimal 2 desimal. Contoh: 2,5')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), '2');
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeEnabled();
   });
 
@@ -69,15 +81,15 @@ describe('Pengajuan Laundry — component/widget states', () => {
     await act(async () => { await controller.load(); });
     expect(screen.getByText('Data laundry gagal dimuat')).toBeOnTheScreen();
     expect(screen.getByText('Koneksi simulasi terputus.')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Estimasi berat (kg)')).toBeNull();
+    expect(screen.queryByLabelText('Berat cucian')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Coba lagi' }));
     expect(repository.load).toHaveBeenCalledTimes(2);
-    expect(await screen.findByText('Form pengajuan')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Berat cucian')).toBeOnTheScreen();
   });
 
-  test.each(['', 'abc', '0', '-1', '1.234', '7'])('validasi berat %p mencegah submit ke repository', async (input) => {
+  test.each(['abc', '0', '-1', '1.234', '7'])('validasi berat %p mencegah submit ke repository', async (input) => {
     const { repository } = await loaded();
-    await fireEvent.changeText(screen.getByLabelText('Estimasi berat (kg)'), input);
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), input);
     await fireEvent.press(screen.getByRole('button', { name: 'Kirim pengajuan' }));
     expect(screen.getByRole('alert')).toBeOnTheScreen();
     expect(repository.submit).not.toHaveBeenCalled();
@@ -86,14 +98,14 @@ describe('Pengajuan Laundry — component/widget states', () => {
   test('submitting: spinner, tombol disabled/busy, input dikunci, double tap hanya satu request', async () => {
     const { repository, controller, data } = await loaded();
     const request = deferred<LaundryOrder>(); repository.submit.mockReturnValue(request.promise);
-    await fireEvent.changeText(screen.getByLabelText('Estimasi berat (kg)'), '2,5');
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), '2,5');
     await fireEvent.changeText(screen.getByLabelText('Catatan (opsional)'), 'Pisahkan jaket');
     const button = screen.getByRole('button', { name: 'Kirim pengajuan' });
     await fireEvent.press(button);
     const sending = screen.getByRole('button', { name: 'Mengirim pengajuan...' });
     expect(sending).toBeDisabled();
     expect(sending).toHaveProp('accessibilityState', { disabled: true, busy: true });
-    expect(screen.getByLabelText('Estimasi berat (kg)')).toHaveProp('editable', false);
+    expect(screen.getByLabelText('Berat cucian')).toHaveProp('editable', false);
     expect(screen.getByLabelText('Catatan (opsional)')).toHaveProp('editable', false);
     await fireEvent.press(sending);
     await act(async () => { await controller.submit(); });
@@ -107,10 +119,10 @@ describe('Pengajuan Laundry — component/widget states', () => {
   test('gagal submit: input dipertahankan dan retry berhasil tanpa double request', async () => {
     const { repository, data } = await loaded();
     repository.submit.mockRejectedValueOnce(new Error('Pengajuan belum terkirim.')).mockResolvedValueOnce({ ...data.orders[0], id: 'retry-order' });
-    await fireEvent.changeText(screen.getByLabelText('Estimasi berat (kg)'), '1');
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), '1');
     await fireEvent.press(screen.getByRole('button', { name: 'Kirim pengajuan' }));
     expect(await screen.findByText('Pengajuan belum terkirim.')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Estimasi berat (kg)')).toHaveProp('value', '1');
+    expect(screen.getByLabelText('Berat cucian')).toHaveProp('value', '1');
     await fireEvent.press(screen.getByRole('button', { name: 'Coba kirim lagi' }));
     expect(await screen.findByText('Pengajuan berhasil dikirim')).toBeOnTheScreen();
     expect(repository.submit).toHaveBeenCalledTimes(2);
@@ -119,13 +131,13 @@ describe('Pengajuan Laundry — component/widget states', () => {
   test('berhasil submit: detail dapat dibuka dan form baru dapat direset', async () => {
     const { repository, data, onOpenOrder } = await loaded();
     repository.submit.mockResolvedValue({ ...data.orders[0], id: 'success-order' });
-    await fireEvent.changeText(screen.getByLabelText('Estimasi berat (kg)'), '2.5');
+    await fireEvent.changeText(screen.getByLabelText('Berat cucian'), '2.5');
     await fireEvent.press(screen.getByRole('button', { name: 'Kirim pengajuan' }));
     await screen.findByText('Pengajuan berhasil dikirim');
     await fireEvent.press(screen.getByRole('button', { name: 'Lihat detail laundry' }));
     expect(onOpenOrder).toHaveBeenCalledWith('success-order');
     await fireEvent.press(screen.getByRole('button', { name: 'Buat pengajuan lagi' }));
-    expect(screen.getByLabelText('Estimasi berat (kg)')).toHaveProp('value', '');
-    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeEnabled();
+    expect(screen.getByLabelText('Berat cucian')).toHaveProp('value', '');
+    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeDisabled();
   });
 });
