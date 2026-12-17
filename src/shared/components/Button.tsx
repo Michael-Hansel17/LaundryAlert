@@ -19,6 +19,8 @@ interface Props {
   icon?: IconName;
   // Spoken name when the visible title is a short verb ("Ubah" reads "Ubah pengajuan").
   label?: string;
+  // "large": the one call to action of a full-page form (sign in / sign up).
+  size?: 'default' | 'large';
 }
 
 const LABEL_COLORS: Record<Variant, string> = {
@@ -26,20 +28,22 @@ const LABEL_COLORS: Record<Variant, string> = {
   danger: theme.colors.surface, dangerOutline: theme.colors.danger,
 };
 
-export function Button({ title, onPress, variant = 'primary', disabled = false, loading = false, loadingTitle = 'Memproses...', hint, icon, label }: Props) {
+export function Button({ title, onPress, variant = 'primary', disabled = false, loading = false, loadingTitle = 'Memproses...', hint, icon, label, size = 'default' }: Props) {
   const blocked = disabled || loading;
   // A filled button that simply cannot be used yet turns grey rather than a faded blue/red, so it never reads as tappable.
   const inert = disabled && !loading && (variant === 'primary' || variant === 'danger');
   const color = inert ? theme.colors.muted : LABEL_COLORS[variant];
   return <Pressable accessibilityRole="button" accessibilityLabel={loading ? loadingTitle : label ?? title} accessibilityHint={hint} accessibilityState={{ disabled: blocked, busy: loading }} onPress={onPress} disabled={blocked}
-    style={({ pressed }) => [styles.base, styles[variant], inert ? styles.inert : (blocked || pressed) && styles.dim]}>
+    style={({ pressed }) => [styles.base, size === 'large' && styles.large, styles[variant], inert ? styles.inert : (blocked || pressed) && styles.dim]}>
     {loading ? <ActivityIndicator color={color} /> : icon && <MaterialCommunityIcons name={icon} size={20} color={color} />}
-    <Text maxFontSizeMultiplier={1.6} style={[styles.label, { color }]}>{loading ? loadingTitle : title}</Text>
+    <Text maxFontSizeMultiplier={1.6} style={[styles.label, size === 'large' && styles.labelLarge, { color }]}>{loading ? loadingTitle : title}</Text>
   </Pressable>;
 }
 
 const styles = StyleSheet.create({
   base: { minHeight: 48, paddingVertical: theme.spacing.md, paddingHorizontal: theme.spacing.lg, borderRadius: theme.radius.sm, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+  large: { minHeight: 56, borderRadius: 14 },
+  labelLarge: { fontSize: theme.fontSize.body + 1, fontWeight: '700' },
   primary: { backgroundColor: theme.colors.primary },
   secondary: { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.border, borderWidth: 1 },
   ghost: { backgroundColor: 'transparent' },

@@ -8,8 +8,8 @@ import type { AuthStackParams } from './types';
 const Stack = createNativeStackNavigator<AuthStackParams>();
 export function AuthNavigator() {
   return <Stack.Navigator>
-    <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'LaundryAlert', headerRight: () => <LogButton /> }} />
-    <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Registrasi' }} />
+    <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Masuk', headerShown: false }} />
+    <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Daftar', headerShown: false }} />
     <Stack.Screen name="Diagnostics" component={DiagnosticsScreen} options={{ title: 'Log diagnostik' }} />
   </Stack.Navigator>;
 }
