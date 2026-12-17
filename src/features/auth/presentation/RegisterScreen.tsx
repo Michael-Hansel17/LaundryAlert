@@ -1,29 +1,44 @@
 import { useRef, useState } from 'react';
-import { Text, type TextInputInstance } from 'react-native';
-import type { RegistrationInput } from '../domain/models';
+import { Pressable, StyleSheet, Text, type TextInputInstance } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { AuthStackParams } from '../../../navigation/types';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
-import { Screen } from '../../../shared/components/Screen';
-import { ui } from '../../../shared/theme/theme';
+import { theme, ui } from '../../../shared/theme/theme';
 import { useFormSubmit } from '../../../shared/hooks/useFormSubmit';
+import { AuthIllustration, AuthLayout, AuthSwitch, authText } from './AuthLayout';
 
-export function RegisterScreen() {
+type Fields = { name: string; email: string; roomNumber: string; password: string };
+
+export function RegisterScreen({ navigation }: NativeStackScreenProps<AuthStackParams, 'Register'>) {
   const { signUp } = useAuth();
   const { busy, error, submit } = useFormSubmit(signUp);
-  const [input, setInput] = useState<RegistrationInput>({ name: '', email: '', roomNumber: '', password: '', confirmPassword: '' });
-  const refs = [useRef<TextInputInstance>(null), useRef<TextInputInstance>(null), useRef<TextInputInstance>(null), useRef<TextInputInstance>(null)];
+  const [input, setInput] = useState<Fields>({ name: '', email: '', roomNumber: '', password: '' });
+  const refs = [useRef<TextInputInstance>(null), useRef<TextInputInstance>(null), useRef<TextInputInstance>(null)];
   const next = (i: number) => () => refs[i]?.current?.focus();
-  const set = (key: keyof RegistrationInput) => (value: string) => setInput((current) => ({ ...current, [key]: value }));
-  return <Screen>
-    <Text style={ui.title}>Daftar penghuni</Text>
-    <Text style={ui.muted}>Isi data di bawah untuk membuat akun.</Text>
-    <Input label="Nama lengkap" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(0)} value={input.name} onChangeText={set('name')} autoComplete="name" />
-    <Input ref={refs[0]} label="Email" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(1)} value={input.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
-    <Input ref={refs[1]} label="Nomor kamar" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(2)} value={input.roomNumber} onChangeText={set('roomNumber')} placeholder="Contoh: B-102" autoCapitalize="characters" />
-    <Input ref={refs[2]} label="Kata sandi" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(3)} hint="Minimal 6 karakter" value={input.password} onChangeText={set('password')} secureTextEntry autoCapitalize="none" autoComplete="new-password" />
-    <Input ref={refs[3]} label="Konfirmasi kata sandi" returnKeyType="done" value={input.confirmPassword} onChangeText={set('confirmPassword')} secureTextEntry autoCapitalize="none" autoComplete="new-password" />
+  const set = (key: keyof Fields) => (value: string) => setInput((current) => ({ ...current, [key]: value }));
+  // One password field with a show/hide toggle stands in for typing it twice.
+  const register = () => submit({ ...input, confirmPassword: input.password });
+  const back = () => navigation.goBack();
+  return <AuthLayout
+    top={<Pressable accessibilityRole="button" accessibilityLabel="Kembali" onPress={back} hitSlop={12} style={({ pressed }) => [styles.back, pressed && { opacity: 0.55 }]}>
+      <MaterialCommunityIcons name="arrow-left" size={26} color={theme.colors.text} />
+    </Pressable>}
+    footer={<AuthSwitch prompt="Sudah punya akun?" action="Masuk" onPress={back} />}>
+    <AuthIllustration size="small" />
+    <Text accessibilityRole="header" style={[authText.headline, styles.headline]}>Buat akun penghuni</Text>
+    <Input label="Nama lengkap" labelHidden icon="account-outline" placeholder="Nama lengkap" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(0)} value={input.name} onChangeText={set('name')} autoComplete="name" />
+    <Input ref={refs[0]} label="Email" labelHidden icon="email-outline" placeholder="Email" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(1)} value={input.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
+    <Input ref={refs[1]} label="Nomor kamar" labelHidden icon="door" placeholder="Nomor kamar, contoh B-102" returnKeyType="next" submitBehavior="submit" onSubmitEditing={next(2)} value={input.roomNumber} onChangeText={set('roomNumber')} autoCapitalize="characters" />
+    <Input ref={refs[2]} label="Kata sandi" labelHidden icon="lock-outline" revealable placeholder="Kata sandi" hint="Minimal 6 karakter" returnKeyType="go" onSubmitEditing={() => { void register(); }} value={input.password} onChangeText={set('password')} secureTextEntry autoCapitalize="none" autoComplete="new-password" />
     {!!error && <Text accessibilityRole="alert" style={ui.error}>{error}</Text>}
-    <Button title="Daftar dan masuk" loading={busy} loadingTitle="Mendaftarkan..." onPress={() => { void submit(input); }} />
-  </Screen>;
+    <Button title="Daftar dan masuk" size="large" loading={busy} loadingTitle="Mendaftarkan..." onPress={() => { void register(); }} />
+  </AuthLayout>;
 }
+
+const styles = StyleSheet.create({
+  back: { alignSelf: 'flex-start', padding: theme.spacing.xs, marginLeft: -theme.spacing.xs, marginBottom: theme.spacing.sm },
+  headline: { marginBottom: theme.spacing.sm },
+});
