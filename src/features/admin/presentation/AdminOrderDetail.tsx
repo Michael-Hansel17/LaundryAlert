@@ -3,10 +3,11 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
+import { ProgressTimeline } from '../../../shared/components/ProgressTimeline';
 import { STATUS_COLORS } from '../../../shared/components/StatusBadge';
 import { theme, ui } from '../../../shared/theme/theme';
 import { formatDate, formatKg } from '../../../shared/utils/format';
-import { LAUNDRY_STATUSES, STATUS_LABELS, type LaundryOrder, type LaundryStatus } from '../../laundry/domain/models';
+import { STATUS_LABELS, type LaundryOrder, type LaundryStatus } from '../../laundry/domain/models';
 import { nextStatus } from '../../laundry/domain/rules';
 import type { AdminStatusController } from '../state/AdminStatusController';
 import { BottomBar, IconButton } from './AdminParts';
@@ -30,7 +31,7 @@ export function AdminOrderDetail({ controller, state, notices, onScanPickup }: {
         {notices}
         <SavedNotice state={state} order={order} />
         <Summary order={order} />
-        <Progress order={order} />
+        <ProgressTimeline order={order} />
       </View>
     </ScrollView>
     <BottomBar><NextAction controller={controller} state={state} order={order} onScanPickup={onScanPickup} /></BottomBar>
@@ -82,35 +83,6 @@ function Field({ label, value }: { label: string; value: string }) {
   </View>;
 }
 
-// Stages as a connected line: done in green with its time, the next stage ringed in blue, later ones waiting in grey.
-function Progress({ order }: { order: LaundryOrder }) {
-  const next = nextStatus(order.status);
-  return <View style={ui.card}>
-    <Text accessibilityRole="header" style={ui.subtitle}>Perkembangan</Text>
-    <View>
-      {LAUNDRY_STATUSES.map((status, index) => {
-        const entry = order.statusHistory.find((event) => event.status === status);
-        const isNext = status === next;
-        const last = index === LAUNDRY_STATUSES.length - 1;
-        const followingDone = !last && order.statusHistory.some((event) => event.status === LAUNDRY_STATUSES[index + 1]);
-        return <View key={status} style={styles.step}
-          accessible accessibilityLabel={`${STATUS_LABELS[status]}: ${entry ? formatDate(entry.at) : isNext ? 'tahap berikutnya' : 'menunggu tahap sebelumnya'}`}>
-          <View style={styles.rail}>
-            {entry
-              ? <View style={[styles.node, styles.nodeDone]}><MaterialCommunityIcons name="check" size={16} color={theme.colors.surface} /></View>
-              : <View style={[styles.node, styles.nodeOpen, isNext && styles.nodeNext]}>{isNext && <View style={styles.nodeCore} />}</View>}
-            {!last && <View style={[styles.line, entry && followingDone && styles.lineDone]} />}
-          </View>
-          <View style={[styles.stepText, !last && { paddingBottom: theme.spacing.lg }]}>
-            <Text style={[styles.stepLabel, !entry && !isNext && { color: theme.colors.muted, fontWeight: '400' }, isNext && { color: theme.colors.primary }]}>{STATUS_LABELS[status]}</Text>
-            <Text style={ui.muted}>{entry ? formatDate(entry.at) : isNext ? 'Tahap berikutnya' : 'Menunggu tahap sebelumnya'}</Text>
-          </View>
-        </View>;
-      })}
-    </View>
-  </View>;
-}
-
 // The one move an admin can make: forward exactly one stage. Errors stay right above the button.
 function NextAction({ controller, state, order, onScanPickup }: { controller: AdminStatusController; state: Snapshot; order: LaundryOrder; onScanPickup?: () => void }) {
   const next = nextStatus(order.status);
@@ -138,7 +110,6 @@ function NextAction({ controller, state, order, onScanPickup }: { controller: Ad
   </>;
 }
 
-const NODE = 24;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.colors.background },
@@ -159,17 +130,6 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: theme.fontSize.caption, color: theme.colors.muted },
   fieldValue: { fontSize: theme.fontSize.body, fontWeight: '700', color: theme.colors.text },
   photo: { width: '100%', height: 200, borderRadius: theme.radius.sm },
-  step: { flexDirection: 'row', gap: theme.spacing.md },
-  rail: { width: NODE, alignItems: 'center' },
-  node: { width: NODE, height: NODE, borderRadius: NODE / 2, alignItems: 'center', justifyContent: 'center' },
-  nodeDone: { backgroundColor: theme.colors.success },
-  nodeOpen: { borderWidth: 2, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
-  nodeNext: { borderColor: theme.colors.primary },
-  nodeCore: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.colors.primary },
-  line: { flex: 1, width: 2, minHeight: 16, backgroundColor: theme.colors.border },
-  lineDone: { backgroundColor: theme.colors.successLine },
-  stepText: { flex: 1, gap: 2 },
-  stepLabel: { fontSize: theme.fontSize.body, lineHeight: NODE, fontWeight: '700', color: theme.colors.text },
   final: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: 48 },
   nextLine: { fontSize: theme.fontSize.caption + 1, color: theme.colors.muted },
   nextStrong: { fontWeight: '700', color: theme.colors.text },

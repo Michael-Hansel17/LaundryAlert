@@ -23,12 +23,14 @@ export function photoMessageFor(result: Exclude<PhotoResult, { status: 'ok' }>, 
   switch (result.status) {
     case 'cancelled': return { kind: 'info', text: source === 'camera' ? 'Pengambilan foto dibatalkan. Foto tidak berubah.' : 'Pemilihan foto dibatalkan. Foto tidak berubah.' };
     case 'denied': return { kind: 'error', text: result.canAskAgain
-      ? 'Izin kamera ditolak, jadi foto belum bisa diambil. Ketuk "Ambil foto" lagi untuk mengizinkan, atau pilih foto dari galeri.'
+      ? 'Izin kamera ditolak, jadi foto belum bisa diambil. Ketuk "Kamera" lagi untuk mengizinkan, atau pilih foto dari galeri.'
       : 'Izin kamera diblokir. Aktifkan izin kamera di pengaturan perangkat atau browser, atau pilih foto dari galeri. Pengajuan tetap bisa dikirim tanpa foto.' };
     case 'too-large': return { kind: 'error', text: 'Foto terlalu besar. Ambil ulang dari jarak yang lebih dekat atau pilih foto yang lebih kecil.' };
     case 'error': return { kind: 'error', text: result.message };
   }
 }
+// Said in the resident's words; the domain rule keeps its stricter wording for the API and logs.
+export const WEIGHT_FORMAT_ERROR = 'Isi dengan angka lebih dari 0, maksimal 2 desimal. Contoh: 2,5';
 const message = (error: unknown) => error instanceof Error ? error.message : 'Terjadi masalah pada layanan. Silakan coba lagi.';
 
 export class LaundrySubmissionController {
@@ -75,6 +77,20 @@ export class LaundrySubmissionController {
     if (this.state.submitStatus === 'submitting' || this.state.submitStatus === 'success') return;
     this.patch({ weight, validationError: null, submitError: null, submitStatus: 'idle' });
   }
+  /** Checks the weight when the field loses focus, so a mistake shows before the resident reaches the button. */
+  validateWeight() {
+    const state = this.state;
+    if (state.submitStatus === 'submitting' || state.submitStatus === 'success' || !state.data || !state.weight.trim()) return;
+    this.patch({ validationError: this.weightError() });
+  }
+  private weightError(): string | null {
+    const data = this.state.data;
+    if (!data) return null;
+    let weight: number;
+    try { weight = parseWeight(this.state.weight); } catch { return WEIGHT_FORMAT_ERROR; }
+    try { assertWithinQuota(weight, data.quota.remainingKg); } catch (error) { return message(error); }
+    return null;
+  }
   setNotes(notes: string) {
     if (this.state.submitStatus === 'submitting' || this.state.submitStatus === 'success') return;
     this.patch({ notes });
@@ -97,11 +113,9 @@ export class LaundrySubmissionController {
     // Guard is synchronous, before await: even two taps in one frame call the
     // repository only once. The disabled button is a second protection in UI.
     if (state.submitStatus === 'submitting' || state.submitStatus === 'success' || state.loadStatus !== 'loaded' || !state.data) return;
-    try {
-      const weight = parseWeight(state.weight);
-      assertWithinQuota(weight, state.data.quota.remainingKg);
-    } catch (error) {
-      this.patch({ validationError: message(error), submitStatus: 'idle', submitError: null });
+    const invalid = this.weightError();
+    if (invalid) {
+      this.patch({ validationError: invalid, submitStatus: 'idle', submitError: null });
       return;
     }
     const abort = this.submitAbort = new AbortController();

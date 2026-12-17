@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import QRCode from 'qrcode';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { StatusNote } from '../../../shared/components/OrderDetails';
 import { theme, ui } from '../../../shared/theme/theme';
 import type { LaundryOrder } from '../domain/models';
 import { formatPickupCode, pickupPayload } from '../domain/pickup';
@@ -37,29 +39,37 @@ export function QrCode({ value, label }: { value: string; label: string }) {
 
 // Shown to the resident while the bag waits at the counter: staff scan it (or type the code) to hand the bag over.
 export function PickupQrCard({ order }: { order: LaundryOrder }) {
-  // Before Selesai, say where the QR will appear so the resident knows what to expect at the counter.
-  if (order.status === 'diterima' || order.status === 'diproses') return <View style={ui.card}>
-    <Text style={ui.subtitle}>QR pengambilan</Text>
-    <Text style={ui.muted}>QR untuk mengambil cucian akan muncul di sini begitu status menjadi Selesai. Tunjukkan QR itu ke petugas saat mengambil.</Text>
-  </View>;
+  // While the bag is being washed, say where the QR will appear so the resident knows what to expect at the counter.
+  if (order.status === 'diproses') return <StatusNote icon="washing-machine" tone="caution" title="Sedang diproses">
+    QR pengambilan muncul di sini begitu cucian selesai. Pengajuan ini sudah tidak bisa diubah.
+  </StatusNote>;
   if (order.status !== 'selesai' || !order.pickupCode) return null;
   return <View style={[ui.card, styles.card]}>
-    <Text style={[ui.subtitle, { color: theme.colors.success }]}>Cucian siap diambil</Text>
-    <Text style={ui.body}>Tunjukkan QR ini ke petugas saat mengambil cucian.</Text>
-    <View style={styles.center}>
-      <QrCode value={pickupPayload(order.pickupCode)} label={`Kode QR pengambilan laundry ${order.id}`} />
+    <View style={styles.head}>
+      <Text accessibilityRole="header" style={styles.title}>Cucian siap diambil</Text>
+      <Text style={styles.lead}>Tunjukkan QR ini ke petugas.</Text>
     </View>
-    <Text style={ui.muted}>Kamera petugas tidak bisa memindai? Sebutkan kodenya:</Text>
-    <Text selectable accessibilityLabel={`Kode pengambilan ${order.pickupCode.split('').join(' ')}`} style={styles.code}>{formatPickupCode(order.pickupCode)}</Text>
-    <Text style={ui.muted}>Jangan bagikan kode ini ke orang lain. Siapa pun yang memegangnya dapat mengambil cucianmu.</Text>
+    <QrCode value={pickupPayload(order.pickupCode)} label={`Kode QR pengambilan laundry ${order.id}`} />
+    <View style={styles.head}>
+      <Text style={styles.lead}>Kode manual</Text>
+      <Text selectable accessibilityLabel={`Kode pengambilan ${order.pickupCode.split('').join(' ')}`} style={styles.code}>{formatPickupCode(order.pickupCode)}</Text>
+    </View>
+    <View style={styles.warning}>
+      <MaterialCommunityIcons name="lock-outline" size={18} color={theme.colors.success} style={{ marginTop: 1 }} />
+      <Text style={styles.warningText}>Jangan bagikan kode ini. Siapa pun yang memegangnya bisa mengambil cucianmu.</Text>
+    </View>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  card: { borderColor: theme.colors.success },
-  center: { alignItems: 'center' },
-  qr: { backgroundColor: '#FFFFFF', borderRadius: theme.radius.sm },
+  card: { backgroundColor: theme.colors.successSoft, borderColor: theme.colors.successLine, alignItems: 'center', gap: theme.spacing.lg, paddingVertical: theme.spacing.xl },
+  head: { alignItems: 'center', gap: 2 },
+  title: { fontSize: theme.fontSize.subtitle, fontWeight: '700', color: theme.colors.success, textAlign: 'center' },
+  lead: { fontSize: 15, color: theme.colors.success, textAlign: 'center' },
+  qr: { backgroundColor: '#FFFFFF', borderRadius: theme.radius.md },
   qrRow: { height: CELL },
   dark: { position: 'absolute', top: 0, height: CELL, backgroundColor: '#000000' },
-  code: { fontSize: theme.fontSize.display, fontWeight: '700', letterSpacing: 4, textAlign: 'center', color: theme.colors.text, fontVariant: ['tabular-nums'] },
+  code: { fontSize: theme.fontSize.display - 2, fontWeight: '700', letterSpacing: 4, textAlign: 'center', color: theme.colors.text, fontVariant: ['tabular-nums'] },
+  warning: { flexDirection: 'row', gap: theme.spacing.sm, alignSelf: 'stretch' },
+  warningText: { flex: 1, fontSize: theme.fontSize.caption + 1, lineHeight: 20, color: theme.colors.success },
 });

@@ -2,9 +2,9 @@ import { StyleSheet } from 'react-native';
 
 export const theme = {
   colors: {
-    primary: '#2458CE', primarySoft: '#EAF0FF', quotaTrack: '#CEDBFC', background: '#F4F6FA',
+    primary: '#2458CE', primarySoft: '#EAF0FF', primaryLine: '#BCCDF3', primaryTint: '#F3F6FE', quotaTrack: '#CEDBFC', background: '#F4F6FA',
     surface: '#FFFFFF', text: '#19253B', muted: '#56657B', border: '#DCE3EF',
-    danger: '#B42318', dangerSoft: '#FFF0ED', success: '#167247', successSoft: '#E0F5EA', successLine: '#B5DFC7',
+    danger: '#B42318', dangerSoft: '#FFF0ED', dangerLine: '#F1C2BB', success: '#167247', successSoft: '#E0F5EA', successLine: '#B5DFC7',
     // Diproses amber, reused for the "cannot be undone" caution on the admin confirm sheet.
     caution: '#805000', cautionSoft: '#FFF3D6', neutralSoft: '#EDF0F5',
     // Ink as a surface: admin snackbar and the selected queue filter. The snackbar action reads in a light blue on it.
