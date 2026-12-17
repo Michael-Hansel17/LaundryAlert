@@ -1,5 +1,6 @@
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { useAuth } from '../features/auth/hooks/useAuth';
+import { OrderPhotoSource } from '../features/laundry/presentation/OrderPhotoSource';
 import { theme } from '../shared/theme/theme';
 import { AdminNavigator } from './AdminNavigator';
 import { AuthNavigator } from './AuthNavigator';
@@ -13,6 +14,8 @@ const navigationTheme = {
 export function RootNavigator() {
   const { user } = useAuth();
   return <NavigationContainer theme={navigationTheme}>
-    {!user ? <AuthNavigator key="auth" /> : user.role === 'admin' ? <AdminNavigator key={user.id} /> : <ResidentNavigator key={user.id} />}
+    <OrderPhotoSource>
+      {!user ? <AuthNavigator key="auth" /> : user.role === 'admin' ? <AdminNavigator key={user.id} /> : <ResidentNavigator key={user.id} />}
+    </OrderPhotoSource>
   </NavigationContainer>;
 }

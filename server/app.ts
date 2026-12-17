@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { MONTHLY_QUOTA_KG } from '../src/config/constants';
 import { registerAccount, type DemoAccount } from '../src/features/auth/data/authService';
 import { normalizeEmail } from '../src/features/auth/domain/validation';
@@ -51,6 +51,7 @@ const secureRandom = () => randomBytes(4).readUInt32BE(0) / 2 ** 32;
 //   POST   /api/orders            resident creates an order (quota checked)
 //   PUT    /api/orders/:id        resident edits own order while status = diterima
 //   DELETE /api/orders/:id        resident deletes own order while status = diterima
+//   GET    /api/orders/:id/photo  owner or admin: { photoUri } of an order with hasPhoto
 //   PATCH  /api/orders/:id/status admin moves an order one step forward
 //   POST   /api/pickups          admin hands over a finished order: { code } from the resident's QR -> diambil
 // Pickup codes are sent only to the resident who owns the order, never to staff.
@@ -67,6 +68,38 @@ export function createApiServer(options: ServerOptions = {}): Server {
   } else if (options.seed) {
     orders = [...options.seed];
   }
+  // Photos are kept apart from the orders: lists and every order response stay small (an order only says
+  // hasPhoto), and a status change does not rewrite every photo to disk. One file per photo next to orders.json.
+  const photos = new Map<string, string>();
+  const photoDir = options.file ? join(dirname(options.file), 'photos') : null;
+  const photoFile = (orderId: string) => join(photoDir!, `${encodeURIComponent(orderId)}.txt`);
+  const storePhoto = (orderId: string, uri: string) => {
+    photos.set(orderId, uri);
+    if (!photoDir) return;
+    mkdirSync(photoDir, { recursive: true });
+    writeFileSync(photoFile(orderId), uri);
+  };
+  const readPhoto = (orderId: string): string | undefined => {
+    const cached = photos.get(orderId);
+    if (cached || !photoDir || !existsSync(photoFile(orderId))) return cached;
+    const uri = readFileSync(photoFile(orderId), 'utf8');
+    if (!isPhotoUri(uri)) return undefined;
+    photos.set(orderId, uri);
+    return uri;
+  };
+  const deletePhoto = (orderId: string) => {
+    photos.delete(orderId);
+    if (photoDir) rmSync(photoFile(orderId), { force: true });
+  };
+  // Orders saved with the photo inline (before this split) move their photo out once.
+  let movedPhotos = false;
+  orders = orders.map((order) => {
+    if (order.photoUri === undefined) return order;
+    const { photoUri, ...rest } = order;
+    storePhoto(order.id, photoUri);
+    movedPhotos = true;
+    return { ...rest, hasPhoto: true };
+  });
   // Finished orders saved before pickup codes existed get one now, so every bag waiting for pickup has a QR.
   for (const order of [...orders]) orders = orders.map((entry) => entry.id === order.id ? assignPickupCode(entry, orders, secureRandom) : entry);
   let accounts: StoredAccount[] = [];
@@ -88,6 +121,7 @@ export function createApiServer(options: ServerOptions = {}): Server {
     mkdirSync(dirname(options.file), { recursive: true });
     writeFileSync(options.file, JSON.stringify(orders, null, 2));
   };
+  if (movedPhotos) save();
   const send = (res: ServerResponse, status: number, body: unknown) => {
     const message = (body as { message?: unknown } | null)?.message;
     if (status >= 400 && typeof message === 'string') trace.set(res, { ...trace.get(res), message });
@@ -200,7 +234,7 @@ export function createApiServer(options: ServerOptions = {}): Server {
         }
         return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
       }
-      const match = /^\/api\/orders(?:\/([^/]+)(\/status)?)?$/.exec(url.pathname);
+      const match = /^\/api\/orders(?:\/([^/]+)(\/status|\/photo)?)?$/.exec(url.pathname);
       const pickup = url.pathname === '/api/pickups';
       if (!match && !pickup) return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
       if (req.headers['x-simulate-failure']) return send(res, 503, { message: 'Server simulasi sedang gagal. Silakan coba lagi.' });
@@ -225,7 +259,7 @@ export function createApiServer(options: ServerOptions = {}): Server {
         log.log('info', 'Laundry diambil lewat kode QR', { reqId, orderId: ready.id, userId });
         return send(res, 200, { order: forCaller(collected) });
       }
-      const [, id, statusPath] = match!;
+      const [, id, subPath] = match!;
 
       if (!id) {
         if (req.method === 'GET') return send(res, 200, { orders: isAdmin ? orders.map(withoutPickupCode) : orders.filter((order) => order.userId === userId) });
@@ -241,9 +275,10 @@ export function createApiServer(options: ServerOptions = {}): Server {
             id: `LA-${clock().getTime()}-${++sequence}`, userId,
             userName: identity.user.name || 'Penghuni', roomNumber: identity.user.roomNumber || '-',
             estimatedWeightKg: weight, notes,
-            ...(isPhotoUri(input.photoUri) ? { photoUri: input.photoUri } : {}),
+            ...(isPhotoUri(input.photoUri) ? { hasPhoto: true } : {}),
             submittedAt: now, updatedAt: now, status: 'diterima', statusHistory: [{ status: 'diterima', at: now }],
           };
+          if (isPhotoUri(input.photoUri)) storePhoto(order.id, input.photoUri);
           orders = [order, ...orders];
           save();
           return send(res, 201, { order });
@@ -256,7 +291,15 @@ export function createApiServer(options: ServerOptions = {}): Server {
       const current = orders.find((order) => order.id === orderId);
       if (!current) return send(res, 404, { message: 'Laundry tidak ditemukan.' });
 
-      if (statusPath) {
+      if (subPath === '/photo') {
+        if (req.method !== 'GET') return send(res, 405, { message: 'Metode tidak didukung.' });
+        if (!isAdmin && current.userId !== userId) return send(res, 403, { message: 'Laundry tidak ditemukan untuk akun ini.' });
+        const photoUri = current.hasPhoto ? readPhoto(current.id) : undefined;
+        if (!photoUri) return send(res, 404, { message: 'Laundry ini tidak memiliki foto.' });
+        return send(res, 200, { photoUri });
+      }
+
+      if (subPath === '/status') {
         if (req.method !== 'PATCH') return send(res, 405, { message: 'Metode tidak didukung.' });
         if (!isAdmin) return send(res, 403, { message: 'Hanya admin yang dapat mengubah status laundry.' });
         const input = await readJson(req);
@@ -277,6 +320,7 @@ export function createApiServer(options: ServerOptions = {}): Server {
       if (req.method === 'DELETE') {
         orders = orders.filter((order) => order.id !== current.id);
         save();
+        deletePhoto(current.id);
         return send(res, 200, { deleted: current.id });
       }
       const input = await readJson(req);

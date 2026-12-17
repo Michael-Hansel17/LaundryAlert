@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -9,6 +9,7 @@ import { theme, ui } from '../../../shared/theme/theme';
 import { formatDate, formatKg } from '../../../shared/utils/format';
 import { STATUS_LABELS, type LaundryOrder, type LaundryStatus } from '../../laundry/domain/models';
 import { nextStatus } from '../../laundry/domain/rules';
+import { OrderPhoto } from '../../laundry/presentation/OrderPhoto';
 import type { AdminStatusController } from '../state/AdminStatusController';
 import { BottomBar, IconButton } from './AdminParts';
 
@@ -72,7 +73,7 @@ function Summary({ order }: { order: LaundryOrder }) {
       <Text style={styles.fieldLabel}>Catatan</Text>
       <Text style={ui.body}>{order.notes || 'Tidak ada catatan khusus.'}</Text>
     </View>
-    {order.photoUri && <Image source={{ uri: order.photoUri }} accessibilityLabel="Foto cucian" style={styles.photo} resizeMode="cover" />}
+    <OrderPhoto order={order} />
   </View>;
 }
 
@@ -129,7 +130,6 @@ const styles = StyleSheet.create({
   field: { flexGrow: 1, flexBasis: 140, gap: 2 },
   fieldLabel: { fontSize: theme.fontSize.caption, color: theme.colors.muted },
   fieldValue: { fontSize: theme.fontSize.body, fontWeight: '700', color: theme.colors.text },
-  photo: { width: '100%', height: 200, borderRadius: theme.radius.sm },
   final: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: 48 },
   nextLine: { fontSize: theme.fontSize.caption + 1, color: theme.colors.muted },
   nextStrong: { fontWeight: '700', color: theme.colors.text },

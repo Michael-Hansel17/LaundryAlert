@@ -3,6 +3,7 @@ import { logger } from '../../../shared/services/logger';
 import { useDemo } from '../../../app/DemoProvider';
 import { AuthApi } from '../data/authApi';
 import { clearSessionToken, saveSessionToken } from '../data/sessionToken';
+import { clearPhotoCache } from '../../laundry/data/photoCache';
 import type { RegistrationInput } from '../domain/models';
 import { validateLogin, validateRegistration } from '../domain/validation';
 
@@ -42,6 +43,7 @@ export function useAuth() {
     async signOut() {
       logger.info('auth', 'Keluar', { userId: user?.id });
       await clearSessionToken();
+      clearPhotoCache();
       store.logout();
     },
   };
