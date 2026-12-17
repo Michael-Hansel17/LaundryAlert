@@ -1,5 +1,6 @@
 // Shape checks for orders and photos, shared by local storage, the API client and the server.
 import { LAUNDRY_STATUSES, type LaundryOrder } from './models';
+import { isPickupCode } from './pickup';
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 export const MAX_PHOTO_CHARS = 600_000;
@@ -17,5 +18,6 @@ export function validOrder(value: unknown): value is LaundryOrder {
     && value.statusHistory.every((event) => isRecord(event) && LAUNDRY_STATUSES.includes(event.status as LaundryOrder['status']) && date(event.at))
     && (value.photoUri === undefined || isPhotoUri(value.photoUri))
     && (value.completedAt === undefined || date(value.completedAt))
-    && (value.pickedUpAt === undefined || date(value.pickedUpAt));
+    && (value.pickedUpAt === undefined || date(value.pickedUpAt))
+    && (value.pickupCode === undefined || isPickupCode(value.pickupCode));
 }

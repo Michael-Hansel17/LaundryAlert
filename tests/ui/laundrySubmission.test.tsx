@@ -51,7 +51,7 @@ describe('Pengajuan Laundry — component/widget states', () => {
     await loaded();
     expect(screen.getByText('Form pengajuan')).toBeOnTheScreen();
     expect(screen.getByText('6,5 kg')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Detail laundry LA-1001, diterima' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Buka detail: 2 kg, Diterima, diantar / })).toBeOnTheScreen();
     expect(screen.getByLabelText('Estimasi berat (kg)')).toBeOnTheScreen();
   });
 

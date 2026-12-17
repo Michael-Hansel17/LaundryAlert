@@ -20,6 +20,8 @@ export function createSeed(now: Date): { accounts: DemoAccount[]; orders: Laundr
       statusHistory: LAUNDRY_STATUSES.slice(0, LAUNDRY_STATUSES.indexOf(status) + 1).map((stage) => ({ status: stage, at })),
       ...(['selesai', 'diambil'].includes(status) ? { completedAt: at } : {}),
       ...(status === 'diambil' ? { pickedUpAt: at } : {}),
+      // Fixed code so the seeded "ready" bag can be handed over in a demo without a server round trip.
+      ...(status === 'selesai' ? { pickupCode: 'K7Q4M2' } : {}),
     };
   }
   return { accounts, orders: [

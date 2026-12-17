@@ -8,4 +8,4 @@ export type ResidentStackParams = {
   LaundryDetail: { orderId: string };
   Diagnostics: undefined;
 };
-export type AdminStackParams = { AdminDashboard: undefined; AdminDetail: { orderId: string }; Diagnostics: undefined };
+export type AdminStackParams = { AdminDashboard: undefined; AdminDetail: { orderId: string }; PickupScan: undefined; Diagnostics: undefined };

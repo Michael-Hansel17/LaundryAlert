@@ -33,7 +33,7 @@ export function DashboardScreen({ navigation }: Props) {
       <Text style={[ui.subtitle, { color: theme.colors.success }]}>{orders.find((o) => o.id === notice.orderId)?.status === 'diambil' ? 'Laundry telah selesai' : 'Cucian siap diambil'}</Text>
       <Text style={ui.body}>Laundry {notice.orderId} sudah selesai{orders.find((o) => o.id === notice.orderId)?.status === 'diambil' ? ' dan telah diambil' : ''}.</Text>
       <Text style={ui.muted}>Pemberitahuan dalam aplikasi.</Text>
-      <Button title="Lihat laundry" variant="secondary" onPress={() => navigation.navigate('LaundryDetail', { orderId: notice.orderId })} />
+      <Button title={orders.find((o) => o.id === notice.orderId)?.status === 'selesai' ? 'Tunjukkan QR pengambilan' : 'Lihat laundry'} variant="secondary" onPress={() => navigation.navigate('LaundryDetail', { orderId: notice.orderId })} />
       <Button title="Tutup pemberitahuan" variant="ghost" onPress={() => store.dismissNotice(notice.id)} />
     </View>)}
     {quota && <QuotaCard quota={quota} />}

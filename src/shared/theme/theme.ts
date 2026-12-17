@@ -5,6 +5,8 @@ export const theme = {
     primary: '#2458CE', primarySoft: '#EAF0FF', background: '#F4F6FA',
     surface: '#FFFFFF', text: '#19253B', muted: '#56657B', border: '#DCE3EF',
     danger: '#B42318', dangerSoft: '#FFF0ED', success: '#167247',
+    // Dims the screen behind a dialog: Ink at 50%.
+    scrim: 'rgba(25, 37, 59, 0.5)',
   },
   spacing: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 },
   fontSize: { caption: 13, body: 16, subtitle: 19, title: 26, display: 32 },

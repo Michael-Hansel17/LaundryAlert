@@ -42,6 +42,12 @@ export class DemoAdminRepository implements AdminRepository {
     if (current.status !== input.expectedStatus) throw new Error('Status sudah berubah. Muat ulang data sebelum menyimpan.');
     return this.store.updateStatusPersisted(input.orderId, input.expectedStatus, input.target, signal);
   }
+  async confirmPickup(code: string, signal: AbortSignal) {
+    this.assertSession(signal);
+    await wait(this.delayMs, signal);
+    this.assertSession(signal);
+    return this.store.confirmPickupPersisted(code, signal);
+  }
   subscribe(listener: Parameters<AdminRepository['subscribe']>[0]) {
     return this.store.subscribe(() => {
       const user = this.store.getSnapshot().user;

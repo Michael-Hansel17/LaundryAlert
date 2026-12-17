@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import { Image, Text, View } from 'react-native';
 import { LAUNDRY_STATUSES, STATUS_LABELS, type LaundryOrder } from '../../features/laundry/domain/models';
 import { theme, ui } from '../theme/theme';
 import { formatDate, formatKg } from '../utils/format';
 import { StatusBadge } from './StatusBadge';
 
-export function OrderDetails({ order }: { order: LaundryOrder }) {
+/** `action` sits right under the summary card, above the progress list, so it stays within the first screen. */
+export function OrderDetails({ order, action }: { order: LaundryOrder; action?: ReactNode }) {
   return <>
     <View style={ui.card}>
       <StatusBadge status={order.status} />
@@ -15,6 +17,7 @@ export function OrderDetails({ order }: { order: LaundryOrder }) {
       <Text style={ui.body}>Catatan: {order.notes || 'Tidak ada catatan khusus.'}</Text>
       {order.photoUri && <Image source={{ uri: order.photoUri }} accessibilityLabel="Foto cucian" style={{ width: '100%', height: 200, borderRadius: 8 }} resizeMode="cover" />}
     </View>
+    {action}
     <View style={ui.card}>
       <Text style={ui.subtitle}>Perkembangan laundry</Text>
       {LAUNDRY_STATUSES.map((status, index) => {

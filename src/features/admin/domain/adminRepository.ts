@@ -8,4 +8,6 @@ export interface AdminRepository {
   isPending?(orderId: string): boolean;
   // True when the last load could not reach the server and returned the copy saved on the device.
   isOffline?(): boolean;
+  // Pickup by QR: moves the finished order with this pickup code to `diambil`. Needs the server (no offline queue).
+  confirmPickup(code: string, signal: AbortSignal): Promise<LaundryOrder>;
 }

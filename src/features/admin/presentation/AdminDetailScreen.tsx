@@ -7,5 +7,5 @@ export function AdminDetailScreen({ route }: NativeStackScreenProps<AdminStackPa
   const { controller, repository } = useAdminStatus(route.params.orderId);
   return <Screen><AdminStatusView controller={controller}
     onSimulateLoadError={() => { repository.failNextLoad(); void controller.load(); }}
-    onSimulateSubmitError={() => { repository.failNextUpdate(); void controller.submit(); }} /></Screen>;
+    onSimulateSubmitError={() => { repository.failNextUpdate(); void controller.requestAdvance(); }} /></Screen>;
 }

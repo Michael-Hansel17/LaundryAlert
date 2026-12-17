@@ -6,5 +6,6 @@ import { AdminStatusView } from './AdminStatusView';
 export function AdminDashboardScreen({ navigation }: NativeStackScreenProps<AdminStackParams, 'AdminDashboard'>) {
   const { controller, repository } = useAdminStatus();
   return <Screen><AdminStatusView controller={controller} onOpenOrder={(orderId) => navigation.navigate('AdminDetail', { orderId })}
+    onScanPickup={() => navigation.navigate('PickupScan')}
     onSimulateLoadError={() => { repository.failNextLoad(); void controller.load(); }} /></Screen>;
 }
