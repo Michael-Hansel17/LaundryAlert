@@ -2,7 +2,7 @@
 
 ## Status saat ini
 
-**Expo SDK 58 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, Zustand, atau layanan push.
+**Expo SDK 58 + React Native + TypeScript strict**, **React Navigation 7**, React Context, dan StyleSheet. Tidak memakai Expo Router, Firebase SDK, React Query, atau Zustand. Kode push "laundry selesai" lewat Expo Push Service sudah disiapkan, tetapi belum aktif sampai kredensial FCM dipasang (pengembangan lanjutan, lihat [docs/push-notifications.md](docs/push-notifications.md)).
 
 Ada dua mode, dipilih lewat `EXPO_PUBLIC_API_MODE` (`src/config/api.ts`):
 

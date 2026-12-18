@@ -8,6 +8,8 @@ import { normalizeEmail } from '../src/features/auth/domain/validation';
 import type { RegistrationInput, User } from '../src/features/auth/domain/models';
 import { hashPassword, signToken, verifyPassword, verifyToken } from './auth';
 import { noopLogger, type ServerLogger } from './logger';
+import type { PushSender } from './push';
+import { isExpoPushToken, readyNotice } from '../src/features/laundry/domain/readyNotice';
 import { isPhotoUri, validOrder } from '../src/features/laundry/domain/orderValidation';
 import { LAUNDRY_STATUSES, type LaundryOrder, type LaundryStatus } from '../src/features/laundry/domain/models';
 import { assignPickupCode, parsePickupInput, withoutPickupCode } from '../src/features/laundry/domain/pickup';
@@ -27,7 +29,13 @@ interface ServerOptions {
   allowHeaderAuth?: boolean;
   // Request / error log (server/logger.ts). Defaults to no logging.
   logger?: ServerLogger;
+  // Push notifications (server/push.ts). Without a sender no push is sent (tests, offline demo).
+  pushSender?: PushSender;
+  // Persists the residents' push tokens ({ userId: token[] }).
+  pushTokensFile?: string;
 }
+// A resident rarely has more phones than this; the oldest token is dropped beyond it.
+const MAX_PUSH_TOKENS_PER_USER = 5;
 
 interface StoredAccount { user: User; salt: string; hash: string }
 // A request problem with its own HTTP status, answered as-is instead of a generic 500.
@@ -54,6 +62,9 @@ const secureRandom = () => randomBytes(4).readUInt32BE(0) / 2 ** 32;
 //   GET    /api/orders/:id/photo  owner or admin: { photoUri } of an order with hasPhoto
 //   PATCH  /api/orders/:id/status admin moves an order one step forward
 //   POST   /api/pickups          admin hands over a finished order: { code } from the resident's QR -> diambil
+//   PUT    /api/push-token       resident registers this phone's Expo push token { token }
+//   DELETE /api/push-token       resident removes it again { token } (notifications off, signing out)
+// Moving an order to "selesai" sends a push to the owner's registered phones (server/push.ts).
 // Pickup codes are sent only to the resident who owns the order, never to staff.
 export function createApiServer(options: ServerOptions = {}): Server {
   const clock = options.clock ?? (() => new Date());
@@ -122,6 +133,53 @@ export function createApiServer(options: ServerOptions = {}): Server {
     writeFileSync(options.file, JSON.stringify(orders, null, 2));
   };
   if (movedPhotos) save();
+
+  // Push tokens per resident. A token belongs to one account at a time: the phone that registers it
+  // last decides (signing in as someone else on the same phone moves it).
+  let pushTokens: Record<string, string[]> = {};
+  if (options.pushTokensFile && existsSync(options.pushTokensFile)) {
+    try {
+      const saved: unknown = JSON.parse(readFileSync(options.pushTokensFile, 'utf8'));
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        for (const [owner, list] of Object.entries(saved)) {
+          if (Array.isArray(list)) pushTokens[owner] = list.filter(isExpoPushToken);
+        }
+      }
+    } catch { pushTokens = {}; } // a broken file only means phones register again
+  }
+  const savePushTokens = () => {
+    if (!options.pushTokensFile) return;
+    mkdirSync(dirname(options.pushTokensFile), { recursive: true });
+    writeFileSync(options.pushTokensFile, JSON.stringify(pushTokens, null, 2));
+  };
+  const withoutToken = (token: string) => {
+    const next: Record<string, string[]> = {};
+    for (const [owner, list] of Object.entries(pushTokens)) {
+      const kept = list.filter((entry) => entry !== token);
+      if (kept.length) next[owner] = kept;
+    }
+    return next;
+  };
+  // Sent after the response: a slow or unreachable push service never delays the admin's status change.
+  // The status can reach "selesai" only once per order (expectedStatus check), so each order is pushed once.
+  const pushReady = (order: LaundryOrder, reqId: string) => {
+    const tokens = pushTokens[order.userId] ?? [];
+    if (!options.pushSender || !tokens.length) return;
+    const { title, body } = readyNotice(order);
+    const messages = tokens.map((to) => ({
+      to, title, body, sound: 'default' as const, channelId: 'default', priority: 'high' as const,
+      data: { type: 'order-ready', orderId: order.id },
+    }));
+    void options.pushSender.send(messages).then((results) => {
+      const dead = tokens.filter((_, index) => results[index]?.status === 'unregistered');
+      const failed = results.flatMap((result) => result.status === 'error' ? [result.message] : []);
+      if (dead.length) { for (const token of dead) pushTokens = withoutToken(token); savePushTokens(); }
+      const sent = results.filter((result) => result.status === 'ok').length;
+      log.log(failed.length ? 'warn' : 'info', 'Push laundry selesai dikirim', { reqId, orderId: order.id, userId: order.userId, sent, removed: dead.length, errors: failed.length ? failed : undefined });
+    }).catch((error: unknown) => {
+      log.log('error', 'Push laundry selesai gagal dikirim', { reqId, orderId: order.id, userId: order.userId, error: error instanceof Error ? error.message : String(error) });
+    });
+  };
   const send = (res: ServerResponse, status: number, body: unknown) => {
     const message = (body as { message?: unknown } | null)?.message;
     if (status >= 400 && typeof message === 'string') trace.set(res, { ...trace.get(res), message });
@@ -236,7 +294,8 @@ export function createApiServer(options: ServerOptions = {}): Server {
       }
       const match = /^\/api\/orders(?:\/([^/]+)(\/status|\/photo)?)?$/.exec(url.pathname);
       const pickup = url.pathname === '/api/pickups';
-      if (!match && !pickup) return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
+      const pushToken = url.pathname === '/api/push-token';
+      if (!match && !pickup && !pushToken) return send(res, 404, { message: 'Endpoint tidak ditemukan.' });
       if (req.headers['x-simulate-failure']) return send(res, 503, { message: 'Server simulasi sedang gagal. Silakan coba lagi.' });
       const identity = identify(req);
       if (!identity) return send(res, 401, { message: 'Sesi tidak valid atau sudah berakhir. Silakan masuk kembali.' });
@@ -244,6 +303,26 @@ export function createApiServer(options: ServerOptions = {}): Server {
       trace.set(res, { ...trace.get(res), userId });
       const isAdmin = identity.user.role === 'admin';
       const forCaller = (order: LaundryOrder) => isAdmin ? withoutPickupCode(order) : order;
+
+      if (pushToken) {
+        if (req.method !== 'PUT' && req.method !== 'DELETE') return send(res, 405, { message: 'Metode tidak didukung.' });
+        if (isAdmin) return send(res, 403, { message: 'Notifikasi push hanya untuk penghuni.' });
+        const input = await readJson(req);
+        if (!isExpoPushToken(input.token)) return send(res, 422, { message: 'Token push tidak valid.' });
+        const token = input.token;
+        if (req.method === 'DELETE') {
+          // Only the account that owns the token can remove it.
+          if (pushTokens[userId]?.includes(token)) { pushTokens = withoutToken(token); savePushTokens(); }
+          return send(res, 200, { removed: token });
+        }
+        const moved = Object.entries(pushTokens).some(([owner, list]) => owner !== userId && list.includes(token));
+        const known = pushTokens[userId]?.includes(token) ?? false;
+        pushTokens = withoutToken(token);
+        pushTokens[userId] = [...(pushTokens[userId] ?? []), token].slice(-MAX_PUSH_TOKENS_PER_USER);
+        savePushTokens();
+        if (!known) log.log('info', 'Token push didaftarkan', { reqId, userId, movedFromOtherAccount: moved });
+        return send(res, 200, { registered: token });
+      }
 
       if (pickup) {
         if (req.method !== 'POST') return send(res, 405, { message: 'Metode tidak didukung.' });
@@ -310,7 +389,9 @@ export function createApiServer(options: ServerOptions = {}): Server {
         try { updated = assignPickupCode(transitionOrder(current, target, clock().toISOString()), orders, secureRandom); } catch (error) { return send(res, 422, { message: (error as Error).message }); }
         orders = orders.map((order) => order.id === current.id ? updated : order);
         save();
-        return send(res, 200, { order: forCaller(updated) });
+        send(res, 200, { order: forCaller(updated) });
+        if (updated.status === 'selesai') pushReady(updated, reqId);
+        return;
       }
 
       // PUT / DELETE: only the owner, only while still "diterima".

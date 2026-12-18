@@ -11,10 +11,9 @@ export function NotificationCard() {
     <Text style={ui.muted}>Kamu diberi tahu saat cucian selesai, selama aplikasi atau tab ini terbuka.</Text>
     <Button title="Matikan notifikasi" variant="ghost" onPress={() => { void n.disable(); }} />
   </View>;
-  if (n.permission === 'unsupported') return <View style={ui.card}>
-    <Text style={ui.subtitle}>Notifikasi tidak tersedia</Text>
-    <Text style={ui.muted}>Perangkat atau browser ini tidak mendukung notifikasi. Pemberitahuan tetap muncul di halaman Beranda.</Text>
-  </View>;
+  // Nothing the resident can do about it, so no card: the "Cucian siap diambil" card on Beranda still
+  // tells them, and the Log screen records why notifications are unavailable (notifier.ts).
+  if (n.permission === 'unsupported') return null;
   return <View style={ui.card}>
     <Text style={ui.subtitle}>Dapatkan kabar saat cucian selesai</Text>
     <Text style={ui.muted}>Tidak perlu bolak-balik bertanya ke petugas: aplikasi memberi tahu begitu status berubah menjadi Selesai.</Text>
