@@ -9,7 +9,8 @@ export interface Notifier {
 }
 
 // Local notifications: expo-notifications on Android/iOS, the browser Notification API on web.
-// Nothing leaves the device; there is no push server in this MVP.
+// Pushes from the server (server/push.ts) arrive through the same expo-notifications handler below,
+// which also shows them while the app is in the foreground.
 interface WebNotification {
   permission: string;
   requestPermission(): Promise<string>;
@@ -19,15 +20,36 @@ const webApi = () => (globalThis as { Notification?: WebNotification }).Notifica
 const fromWeb = (value: string): NotifyPermission => value === 'granted' ? 'granted' : value === 'denied' ? 'denied' : 'undetermined';
 const fromNative = (p: { granted: boolean; canAskAgain: boolean }): NotifyPermission => p.granted ? 'granted' : p.canAskAgain ? 'undetermined' : 'denied';
 
-async function native() {
-  const Notifications = await import('expo-notifications');
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
-  });
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', { name: 'Status laundry', importance: Notifications.AndroidImportance.HIGH });
+// Loads expo-notifications and prepares it once. Only a failed import makes notifications unavailable:
+// a failing handler or channel setup is logged, and permission checks and delivery still go ahead.
+let setup: Promise<typeof import('expo-notifications')> | null = null;
+function native() {
+  return setup ??= (async () => {
+    let Notifications: typeof import('expo-notifications');
+    try { Notifications = await import('expo-notifications'); }
+    catch (error) { setup = null; logger.error('notifikasi', 'Modul notifikasi gagal dimuat', { error }); throw error; }
+    try {
+      Notifications.setNotificationHandler({
+        handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
+      });
+    } catch (error) { logger.error('notifikasi', 'Gagal memasang handler notifikasi', { error }); }
+    if (Platform.OS === 'android') {
+      try { await Notifications.setNotificationChannelAsync('default', { name: 'Status laundry', importance: Notifications.AndroidImportance.HIGH }); }
+      catch (error) { logger.error('notifikasi', 'Gagal membuat channel notifikasi Android', { error }); }
+    }
+    return Notifications;
+  })();
+}
+
+// The notification card is then hidden; the Log screen shows why. The status is
+// checked on every refresh, so only the first failure of each kind is logged.
+const loggedFailures = new Set<string>();
+function unavailable(action: string, error: unknown): NotifyPermission {
+  if (!loggedFailures.has(action)) {
+    loggedFailures.add(action);
+    logger.error('notifikasi', `${action} gagal, notifikasi dianggap tidak tersedia`, { platform: Platform.OS, error });
   }
-  return Notifications;
+  return 'unsupported';
 }
 
 // Logs permission results and delivery failures without changing the notifier's behaviour.
@@ -65,8 +87,8 @@ function createPlatformNotifier(): Notifier {
     },
   };
   return {
-    getPermission: async () => { try { return fromNative(await (await native()).getPermissionsAsync()); } catch { return 'unsupported'; } },
-    requestPermission: async () => { try { return fromNative(await (await native()).requestPermissionsAsync()); } catch { return 'unsupported'; } },
+    getPermission: async () => { try { return fromNative(await (await native()).getPermissionsAsync()); } catch (error) { return unavailable('Cek izin notifikasi', error); } },
+    requestPermission: async () => { try { return fromNative(await (await native()).requestPermissionsAsync()); } catch (error) { return unavailable('Minta izin notifikasi', error); } },
     notify: async (title, body) => {
       try {
         const Notifications = await native();

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createSeed } from '../src/features/laundry/data/seed';
 import { createApiServer } from './app';
 import { fileLogger } from './logger';
+import { expoPushSender } from './push';
 
 const port = Number(process.env.PORT ?? 3001);
 const dataDir = join(__dirname, 'data');
@@ -31,6 +32,9 @@ createApiServer({
   file: join(dataDir, 'orders.json'), accountsFile: join(dataDir, 'accounts.json'),
   seed: seed.orders, seedAccounts: seed.accounts, tokenSecret: readFileSync(secretFile, 'utf8').trim(),
   logger,
+  // "Laundry selesai" push via Expo -> FCM/APNs. EXPO_ACCESS_TOKEN only if the Expo project requires it.
+  pushTokensFile: join(dataDir, 'push-tokens.json'),
+  pushSender: expoPushSender({ accessToken: process.env.EXPO_ACCESS_TOKEN || undefined }),
 }).listen(port, () => {
   logger.log('info', 'Server dimulai', { port, lan: lanAddresses, logDir });
   console.log(`LaundryAlert API berjalan di http://localhost:${port}/api (akun demo: penghuni@laundryalert.test / admin@laundryalert.test, sandi demo123)`);

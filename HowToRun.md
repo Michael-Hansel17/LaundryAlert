@@ -46,7 +46,7 @@ Tombol "Masuk demo penghuni/admin" di layar masuk mengisi akun ini dan tetap mas
 1. **Penghuni:** Masuk demo penghuni → Beranda menampilkan kuota dan laundry aktif. Di Android/iOS, prompt izin notifikasi muncul sekali saat data pertama kali dimuat; izinkan. Di web (atau bila prompt ditutup), ketuk **Aktifkan notifikasi** di kartu Beranda.
 2. **Ajukan:** `+ Ajukan laundry` → isi berat `2,5` (opsional catatan dan foto: **Ambil foto** atau **Pilih dari galeri**) → **Kirim pengajuan**. Kuota berkurang.
 3. **Admin:** Keluar → Masuk demo admin → antrean berisi pengajuan tadi → buka detail → pilih tahap berikutnya → **Simpan status**. Ulangi sampai **Selesai**.
-4. **Penghuni:** Masuk lagi sebagai penghuni (atau tunggu ±15 detik bila masih terbuka). Status menjadi **Selesai**, kartu "Cucian siap diambil" muncul dan notifikasi dikirim.
+4. **Penghuni:** Masuk lagi sebagai penghuni (atau tunggu ±15 detik bila masih terbuka). Status menjadi **Selesai**, kartu "Cucian siap diambil" muncul dan notifikasi dikirim. Notifikasi saat aplikasi ditutup (push FCM) adalah pengembangan lanjutan ([docs/push-notifications.md](docs/push-notifications.md)).
 5. **Ubah/hapus:** Buka detail pengajuan berstatus Diterima → Edit pengajuan atau Hapus pengajuan.
 6. **Persistensi:** Muat ulang halaman. Sesi login dan data tetap ada.
 

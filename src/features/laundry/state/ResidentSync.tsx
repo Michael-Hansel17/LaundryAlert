@@ -1,14 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { API_BASE_URL, API_MODE } from '../../../config/api';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { createNotifier } from '../../../shared/services/notifier';
 import { OrdersGateway } from '../data/ordersGateway';
 import type { LaundryOrder } from '../domain/models';
-import { ReadyNotifier, type NotifyState } from './ReadyNotifier';
+import { createReadyNotifier } from './createReadyNotifier';
+import type { NotifyState } from './ReadyNotifier';
 
-const POLL_MS = 15000; // no push server: poll so a finished order arrives without a manual refresh
+// Keeps the open screens current. The alert itself arrives as a push while the app is closed (when the
+// phone has a push token); on web and without a token this poll also drives the local notification.
+const POLL_MS = 15000;
 
 export type SyncStatus = 'loading' | 'loaded' | 'error';
 interface ResidentSync {
@@ -30,7 +31,7 @@ export function ResidentSyncProvider({ children }: { children: ReactNode }) {
   const gateway = useMemo(() => http && user ? new OrdersGateway(API_BASE_URL, user) : null, [http, user]);
   const [status, setStatus] = useState<SyncStatus>(http ? 'loading' : 'loaded');
   const [error, setError] = useState<string | null>(null);
-  const readyNotifier = useMemo(() => user && http ? new ReadyNotifier(createNotifier(), AsyncStorage, `@laundryalert/notify/${user.id}`) : null, [http, user]);
+  const readyNotifier = useMemo(() => user && http ? createReadyNotifier(user) : null, [http, user]);
   const [notify, setNotify] = useState<NotifyState>({ permission: 'undetermined', enabled: false });
   const latest = useRef<readonly LaundryOrder[]>([]);
   const abort = useRef<AbortController | null>(null);

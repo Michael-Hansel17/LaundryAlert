@@ -4,6 +4,7 @@ import { useDemo } from '../../../app/DemoProvider';
 import { AuthApi } from '../data/authApi';
 import { clearSessionToken, saveSessionToken, saveSessionUser } from '../data/sessionToken';
 import { clearPhotoCache } from '../../laundry/data/photoCache';
+import { createReadyNotifier } from '../../laundry/state/createReadyNotifier';
 import type { RegistrationInput } from '../domain/models';
 import { validateLogin, validateRegistration } from '../domain/validation';
 
@@ -44,6 +45,12 @@ export function useAuth() {
     }),
     async signOut() {
       logger.info('auth', 'Keluar', { userId: user?.id });
+      // While the session token is still valid: this phone stops getting this account's pushes.
+      // Offline, signing out waits at most a moment for it; the server also moves the token to
+      // whoever signs in next on this phone.
+      if (API_MODE === 'http' && user?.role === 'resident') {
+        await Promise.race([createReadyNotifier(user).release(), new Promise((done) => setTimeout(done, 3000))]);
+      }
       await clearSessionToken();
       clearPhotoCache();
       store.logout();

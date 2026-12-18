@@ -47,3 +47,6 @@ yarn-error.*
 
 # local API data
 server/data/
+
+# Firebase config for Android push (see app.config.js)
+google-services.json

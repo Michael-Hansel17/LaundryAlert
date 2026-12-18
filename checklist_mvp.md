@@ -12,7 +12,7 @@ Legenda: ✅ lulus · 🟡 lulus sebagian / ada batasan · ❌ belum.
 | 1 | Autentikasi: login, register, logout | Backend `/api/auth/*`, kata sandi di-hash (scrypt), token HMAC bertanda tangan, sesi tersimpan | ✅ `tests/auth.test.ts` (6) | ✅ login, validasi form kosong, sesi pulih setelah reload |
 | 2 | Input pengajuan laundry | Form berat + catatan + foto → `POST /api/orders` | ✅ `apiLaundry`, `laundryRepository`, UI `laundrySubmission` | ✅ pengajuan 1,5 kg tersimpan di server |
 | 3 | Admin ubah status 4 tahap | `PATCH /api/orders/:id/status`, hanya maju satu tahap, hanya admin | ✅ `mvpFlow` (alur 4 tahap, status basi, loncat, akses penghuni) | ✅ Diterima → Diproses tersimpan di server |
-| 4 | Notifikasi saat Selesai | Notifikasi lokal (prompt izin sekali di Android/iOS, opt-in lewat kartu, sekali per order) + kartu di Beranda + polling 15 detik | ✅ `advancedFeatures` (7 tes notifikasi), `mvpFlow` | 🟡 kondisi izin ditolak terverifikasi; pengiriman notifikasi setelah izin diberikan belum diuji manual |
+| 4 | Notifikasi saat Selesai | Notifikasi lokal (prompt izin sekali di Android/iOS, opt-in lewat kartu, sekali per order) + kartu di Beranda + polling 15 detik. Kode push Expo/FCM sudah disiapkan untuk pengembangan lanjutan (aktif setelah kredensial FCM dipasang) | ✅ `advancedFeatures` (7 tes notifikasi), `pushNotifications` (11 tes), `mvpFlow` | 🟡 kondisi izin ditolak terverifikasi; push belum aktif karena FCM belum dipasang ([docs/push-notifications.md](docs/push-notifications.md)) |
 | 5 | Kuota bulanan 10 kg | Dihitung di klien dan divalidasi ulang oleh server | ✅ `demoStore`, `apiLaundry`, `mvpFlow` | ✅ kuota 6,5 → 5 kg setelah pengajuan |
 | 6 | Riwayat laundry | `GET /api/orders` per pengguna | ✅ `mvpFlow` (penghuni hanya melihat miliknya) | ✅ |
 | 7 | Dashboard admin | Antrean semua penghuni + filter status | ✅ `adminStatus` (UI), `adminRepository`, `mvpFlow` | ✅ antrean menampilkan pengajuan penghuni |
@@ -59,8 +59,8 @@ Legenda: ✅ lulus · 🟡 lulus sebagian / ada batasan · ❌ belum.
 
 - Pemindaian QR pengambilan dengan kamera sungguhan belum diuji di HP. Yang sudah terverifikasi: matriks QR di layar identik dengan referensi library, input kode manual di web (mode demo), dan logika server/UI lewat tes otomatis (`tests/pickup.test.ts`, `tests/ui/pickup.test.tsx`).
 - Kamera sungguhan (pengambilan foto) dan notifikasi sungguhan setelah izin diberikan belum diuji di browser ini; di sana pemilih foto berakhir "dibatalkan" dan izin notifikasi diblokir. Jalur izin ditolak/dibatalkan terverifikasi manual dan otomatis.
-- Belum diuji di HP fisik atau emulator Android/iOS. Notifikasi native memakai `expo-notifications` (lokal, bukan push).
-- Notifikasi hanya muncul saat aplikasi/tab terbuka (polling 15 detik); push server (FCM/APNs) di luar lingkup MVP.
+- Belum diuji di HP fisik atau emulator Android/iOS.
+- Notifikasi hanya muncul saat aplikasi/tab terbuka (polling 15 detik). Pengembangan lanjutan: memasang kredensial FCM agar notifikasi tetap sampai saat aplikasi ditutup atau HP terkunci (kode push sudah siap).
 - Token sesi disimpan di AsyncStorage (di web: `localStorage`). Produksi sebaiknya `expo-secure-store` dan HTTPS.
 - Backend memakai file JSON dan satu proses; tanpa rate-limit atau kontrol konkurensi lintas proses.
 - Dokumentasi UI (layout, keyboard, aksesibilitas, feedback): [docs/ui-quality/README.md](docs/ui-quality/README.md)

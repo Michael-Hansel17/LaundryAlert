@@ -17,9 +17,9 @@ Backend jalan di `http://localhost:3001`, aplikasi web di `http://localhost:8081
 
 | Status | Fitur |
 |---|---|
-| Sudah dibuat | Login/registrasi lewat backend, dashboard penghuni, pengajuan (+foto), detail/progres, edit/hapus, riwayat, antrean admin/filter, pembaruan status, notifikasi lokal saat Selesai, serah terima lewat QR, perubahan status admin saat offline, log diagnostik |
-| Masih disederhanakan | Token buatan sendiri (bukan Firebase Auth), notifikasi lokal tanpa push server, penyimpanan backend berupa file JSON |
-| Tahap berikutnya | Firebase Authentication, Firestore, aturan akses server, push melalui Expo/FCM ([rancangan](docs/firebase-design.md)) |
+| Sudah dibuat | Login/registrasi lewat backend, dashboard penghuni, pengajuan (+foto), detail/progres, edit/hapus, riwayat, antrean admin/filter, pembaruan status, notifikasi lokal saat Selesai (kode push Expo/FCM sudah disiapkan, belum aktif — [panduan](docs/push-notifications.md)), serah terima lewat QR, perubahan status admin saat offline, log diagnostik |
+| Masih disederhanakan | Token buatan sendiri (bukan Firebase Auth), notifikasi hanya muncul saat aplikasi dibuka (FCM belum dipasang), penyimpanan backend berupa file JSON |
+| Tahap berikutnya | Memasang kredensial FCM agar notifikasi "Laundry selesai" tetap sampai ke HP penghuni saat aplikasi ditutup atau HP terkunci, sehingga penghuni tidak perlu membuka aplikasi untuk tahu cuciannya siap diambil ([panduan](docs/push-notifications.md)); Firebase Authentication, Firestore, aturan akses server ([rancangan](docs/firebase-design.md)) |
 
 Batasan dan hal yang belum diuji ada di [checklist_mvp.md](checklist_mvp.md), bagian E.
 
